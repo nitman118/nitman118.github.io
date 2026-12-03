@@ -1,5 +1,5 @@
 ---
-// "From help-yourself to watchdogs" — an AI roadmap for a manufacturing
+// "AI opportunities in manufacturing" — an AI roadmap for a manufacturing
 // company, from office assistants to edge AI. Article + presentable slides in
 // the AIMM template. Cards open on click; technical details sit one click deeper.
 import '../../slides/shared/deck.css';
@@ -9,10 +9,10 @@ import '../../slides/ai-roadmap/roadmap.css';
 import qrRaw from '../../slides/ai-roadmap/qr-roadmap.svg?raw';
 import { DEPTS, HZ, PATTERNS, EFFORT, USE_CASES, ENVS } from '../../slides/ai-roadmap/data.js';
 
-const headline = 'From help-yourself to watchdogs: an AI roadmap for manufacturers';
+const headline = 'AI opportunities in manufacturing';
 const title = `${headline} — Nitish Singh`;
 const description =
-  'A practical AI roadmap for a manufacturing company — the shop floor and the office. Assistants for everyone, connected workflows and agents, then watchdogs and edge AI, with the platforms behind each step (Copilot, Claude, Databricks, Snowflake, Foundry, Bedrock, local GPUs) and when to build or buy. Article and interactive slides.';
+  'AI opportunities across a manufacturing company, in the office and on the shop floor: AI assistants, connected workflows, specialised models and edge AI, with the platforms behind each and when to build or buy. Article and interactive slides.';
 const canonical = new URL('/slides/ai-roadmap/', Astro.site);
 const ogImage = new URL('/assets/images/og/ai-roadmap.png', Astro.site);
 const qr = qrRaw
@@ -80,14 +80,14 @@ const published = '2026-12-03';
       </div>
 
       <div class="viewer">
-      <div class="deck-shell" id="deck-shell" tabindex="0" aria-label="Slides: From help-yourself to watchdogs">
-        <div class="stage" id="stage" data-footer="From help-yourself to watchdogs">
+      <div class="deck-shell" id="deck-shell" tabindex="0" aria-label="Slides: AI opportunities in manufacturing">
+        <div class="stage" id="stage" data-footer="AI opportunities in manufacturing">
 
           <!-- 1 · Cover -->
           <section class="slide cover" id="r-title" data-title="Title">
             <div class="cover-top">
               <div class="cover-kicker">An AI roadmap · shop floor and office</div>
-              <h1>From help-yourself to watchdogs</h1>
+              <h1>AI opportunities in manufacturing</h1>
             </div>
             <div class="cover-band">
               <svg class="blobs" viewBox="0 0 1600 432" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -100,7 +100,7 @@ const published = '2026-12-03';
               <p class="sub">A practical path for AI in a manufacturing company — for the machines, and for everyone in the office</p>
               <div class="cover-meta"><span>nitishsingh.com</span><span>December 2026</span></div>
             </div>
-            <aside class="notes"><p>The title has two ends of the journey: “help yourself” — people using AI tools on their own work — and “watchdogs” — small models that watch the business around the clock. Today is about the road between them.</p></aside>
+            <aside class="notes"><p>Three horizons: people using AI on their own work, AI connected to the company’s workflows, and specialised models for the business and the machines.</p></aside>
           </section>
 
           <!-- 2 · Hook -->

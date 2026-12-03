@@ -1,4 +1,4 @@
-// Content for "From help-yourself to watchdogs" — an AI roadmap for a
+// Content for "AI opportunities in manufacturing" — an AI roadmap for a
 // manufacturing company. Shared by the page (rendered at build time for the
 // article) and roadmap.js (the interactive slides). Product names are examples
 // of what the market offers at the time of writing (late 2026), not endorsements.

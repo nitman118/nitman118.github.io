@@ -1,4 +1,4 @@
-// Interactive pieces for "From help-yourself to watchdogs": seat calculator,
+// Interactive pieces for "AI opportunities in manufacturing": seat calculator,
 // one use case on six platforms, where-should-AI-run ladder, build-or-buy
 // helper and the department × horizon use-case explorer.
 

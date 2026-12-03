@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { USE_CASES } from '../slides/ai-roadmap/data.js';
 ---
 
 <BaseLayout
@@ -20,6 +21,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="section-eyebrow">Talks & demos</div>
     <h2 class="mb-4" style="font-size: 1.6rem;">Interactive decks</h2>
     <div class="projects-grid mb-5">
+      <a href="/slides/ai-roadmap/" class="proj-card">
+        <div class="proj-icon"><i class="fa-solid fa-route"></i></div>
+        <h3>From Help-Yourself to Watchdogs: an AI Roadmap</h3>
+        <p>
+          AI across a whole manufacturing company — office and shop floor — in three horizons, with
+          a seat-value calculator, one use case on six platforms, a build-or-buy helper and an
+          explorer of {USE_CASES.length} use cases with technical details one click away.
+        </p>
+        <span class="proj-link">Read &amp; present <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
       <a href="/slides/abcd-of-data/" class="proj-card">
         <div class="proj-icon"><i class="fa-solid fa-graduation-cap"></i></div>
         <h3>The ABCD of Data in Manufacturing</h3>

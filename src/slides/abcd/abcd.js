@@ -3,7 +3,7 @@
 // definition, on the slides and in the article.
 
 import { currentSlideId } from '../shared/deck.js';
-import { initCards } from '../shared/widgets.js';
+import { initTerms, initGlossaryLists } from '../shared/terms.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 function h(tag, cls, text) {
@@ -65,110 +65,6 @@ export const GLOSSARY = {
   iso22400: ['ISO 22400', 'An international standard that defines KPIs for manufacturing operations, so everyone calculates numbers like OEE the same way.'],
   scor: ['SCOR model', 'The Supply Chain Operations Reference model by ASCM: a standard way to describe and measure a supply chain, from planning to delivery and returns.'],
 };
-
-/* Tooltip for .term elements — works on the scaled slides and in the article. */
-function initTerms() {
-  const shell = document.getElementById('deck-shell');
-  const mk = () => {
-    const t = h('div', 'term-pop');
-    t.setAttribute('role', 'tooltip');
-    t.hidden = true;
-    return t;
-  };
-  const inDeck = mk();
-  const inPage = mk();
-  shell.appendChild(inDeck);
-  document.body.appendChild(inPage);
-  let pinned = null;
-
-  document.querySelectorAll('.term').forEach((el) => {
-    const g = GLOSSARY[el.dataset.t];
-    if (!g) return;
-    el.tabIndex = 0;
-    el.setAttribute('aria-label', `${el.textContent}: ${g[1]}`);
-  });
-
-  function show(el) {
-    const g = GLOSSARY[el.dataset.t];
-    if (!g) return;
-    const pop = el.closest('#deck-shell') ? inDeck : inPage;
-    (pop === inDeck ? inPage : inDeck).hidden = true;
-    pop.innerHTML = '';
-    pop.append(h('b', null, g[0]), h('span', null, g[1]));
-    pop.hidden = false;
-    const r = el.getBoundingClientRect();
-    const w = Math.min(340, window.innerWidth - 24);
-    pop.style.width = `${w}px`;
-    let x = r.left + r.width / 2 - w / 2;
-    x = Math.max(12, Math.min(window.innerWidth - w - 12, x));
-    pop.style.left = `${x}px`;
-    const ph = pop.offsetHeight;
-    const below = r.bottom + 10 + ph < window.innerHeight;
-    pop.style.top = `${below ? r.bottom + 10 : r.top - ph - 10}px`;
-  }
-  const hide = () => {
-    inDeck.hidden = true;
-    inPage.hidden = true;
-  };
-
-  document.addEventListener('mouseover', (e) => {
-    const el = e.target.closest && e.target.closest('.term');
-    if (el && !pinned) show(el);
-  });
-  document.addEventListener('mouseout', (e) => {
-    const el = e.target.closest && e.target.closest('.term');
-    if (el && !pinned) hide();
-  });
-  document.addEventListener('focusin', (e) => {
-    if (e.target.classList?.contains('term')) show(e.target);
-  });
-  document.addEventListener('focusout', (e) => {
-    if (e.target.classList?.contains('term') && pinned !== e.target) hide();
-  });
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest && e.target.closest('.term');
-    if (el) {
-      e.preventDefault();
-      if (pinned === el) {
-        pinned = null;
-        hide();
-      } else {
-        pinned = el;
-        show(el);
-      }
-      return;
-    }
-    if (pinned) {
-      pinned = null;
-      hide();
-    }
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pinned = null; hide(); } });
-  window.addEventListener('scroll', () => { if (!pinned) hide(); }, { passive: true });
-  document.addEventListener('slidechange', () => { pinned = null; hide(); });
-}
-
-/* Key-terms grid and article glossary are built from the same list. */
-function initGlossaryLists() {
-  const grid = $('#gl-grid');
-  if (grid) {
-    for (const k of grid.dataset.keys.split(',')) {
-      const g = GLOSSARY[k.trim()];
-      if (!g) continue;
-      const c = h('div', 'flip gl');
-      const fr = h('div', 'fr');
-      fr.appendChild(h('b', null, g[0]));
-      c.append(fr, h('div', 'bk', g[1]));
-      grid.appendChild(c);
-    }
-    initCards(grid);
-  }
-  const dl = $('#gl-article');
-  if (dl) {
-    const items = Object.values(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0]));
-    for (const [t, d] of items) dl.append(h('dt', null, t), h('dd', null, d));
-  }
-}
 
 /* =========================================================================
    Data → information → action
@@ -474,8 +370,8 @@ function initFlywheel() {
   }, 1400);
 }
 
-initTerms();
-initGlossaryLists();
+initTerms(GLOSSARY);
+initGlossaryLists(GLOSSARY);
 initPipe();
 initOee();
 initDrill();

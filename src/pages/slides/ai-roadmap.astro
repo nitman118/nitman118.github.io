@@ -1,0 +1,775 @@
+---
+// "From help-yourself to watchdogs" — an AI roadmap for a manufacturing
+// company, from office assistants to edge AI. Article + presentable slides in
+// the AIMM template. Cards open on click; technical details sit one click deeper.
+import '../../slides/shared/deck.css';
+import '../../slides/aimm/aimm.css';
+import '../../slides/abcd/abcd.css';
+import '../../slides/ai-roadmap/roadmap.css';
+import qrRaw from '../../slides/ai-roadmap/qr-roadmap.svg?raw';
+import { DEPTS, HZ, PATTERNS, EFFORT, USE_CASES, ENVS } from '../../slides/ai-roadmap/data.js';
+
+const headline = 'From help-yourself to watchdogs: an AI roadmap for manufacturers';
+const title = `${headline} — Nitish Singh`;
+const description =
+  'A practical AI roadmap for a manufacturing company — the shop floor and the office. Assistants for everyone, connected workflows and agents, then watchdogs and edge AI, with the platforms behind each step (Copilot, Claude, Databricks, Snowflake, Foundry, Bedrock, local GPUs) and when to build or buy. Article and interactive slides.';
+const canonical = new URL('/slides/ai-roadmap/', Astro.site);
+const ogImage = new URL('/assets/images/og/ai-roadmap.png', Astro.site);
+const qr = qrRaw
+  .replace(/<\?xml[^>]*\?>/, '')
+  .replace(/width="[^"]*"\s+height="[^"]*"/, 'width="100%" height="100%"');
+const MIT = 'https://cisr.mit.edu/publication/2024_1201_EnterpriseAIMaturityModel_WeillWoernerSebastian';
+const N = USE_CASES.length;
+const published = '2026-12-03';
+---
+
+<!doctype html>
+<html lang="en" class="article">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Nitish Singh" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="article" />
+    <meta property="article:author" content="Nitish Singh" />
+    <meta property="article:published_time" content={published} />
+    <meta property="og:title" content={headline} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={headline} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="shortcut icon" href="/assets/images/SiteLogo.png" />
+    <meta name="theme-color" content="#a31642" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline,
+      description,
+      datePublished: published,
+      author: { '@type': 'Person', name: 'Nitish Singh', url: 'https://nitishsingh.com' },
+      image: ogImage.toString(),
+      mainEntityOfPage: canonical.toString(),
+    })} />
+  </head>
+  <body>
+    <header class="site-bar">
+      <a class="brand" href="/"><b>NS</b><span>Nitish Singh</span></a>
+      <a href="/projects/">Projects</a>
+      <a href="/talks/">Talks</a>
+      <button type="button" data-deck="theme" aria-label="Toggle light or dark theme">◐</button>
+    </header>
+
+    <main class="article-wrap">
+      <div class="art-head">
+        <div class="art-kicker">Article + live slides · for business and technical readers</div>
+        <h1>{headline}</h1>
+        <p class="art-dek">
+          AI across a whole manufacturing company — not only the machines, but sales, supply chain,
+          engineering and the office. With the platforms behind each step and when to build or buy.
+          Cards open on a click; technical details sit one click deeper. Words with a
+          <span class="term" data-t="llm">dotted underline</span> explain themselves.
+        </p>
+        <div class="byline"><b>Nitish Singh</b><span>December 2026</span><span>12 min read</span></div>
+      </div>
+
+      <div class="viewer">
+      <div class="deck-shell" id="deck-shell" tabindex="0" aria-label="Slides: From help-yourself to watchdogs">
+        <div class="stage" id="stage" data-footer="From help-yourself to watchdogs">
+
+          <!-- 1 · Cover -->
+          <section class="slide cover" id="r-title" data-title="Title">
+            <div class="cover-top">
+              <div class="cover-kicker">An AI roadmap · shop floor and office</div>
+              <h1>From help-yourself to watchdogs</h1>
+            </div>
+            <div class="cover-band">
+              <svg class="blobs" viewBox="0 0 1600 432" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="150" stroke-linecap="round">
+                  <path d="M80 520 C 80 300, 360 300, 360 120" />
+                  <path d="M720 -60 C 720 200, 1020 200, 1020 420" />
+                  <path d="M1250 520 C 1250 330, 1520 330, 1520 140" />
+                </g>
+              </svg>
+              <p class="sub">A practical path for AI in a manufacturing company — for the machines, and for everyone in the office</p>
+              <div class="cover-meta"><span>nitishsingh.com</span><span>December 2026</span></div>
+            </div>
+            <aside class="notes"><p>The title has two ends of the journey: “help yourself” — people using AI tools on their own work — and “watchdogs” — small models that watch the business around the clock. Today is about the road between them.</p></aside>
+          </section>
+
+          <!-- 2 · Hook -->
+          <section class="slide" id="r-hook" data-title="A familiar story">
+            <div class="kicker">A familiar story</div>
+            <h2>Six AI pilots. None of them touched live data.</h2>
+            <div class="grow center-v">
+              <div class="hook">
+                <div class="col">
+                  <div class="rv"><span class="rv-h">🧪 Demo data, not real data</span><span class="rv-body">Pilots ran on exports and samples. Nobody could use them for a real decision on Monday morning.</span></div>
+                  <div class="rv"><span class="rv-h">🧭 Three places to look, no context</span><span class="rv-body">A Power BI report here, an app launchpad there, and a SQL database nobody can explain. People don’t know where to look — and neither does an AI.</span></div>
+                  <div class="rv"><span class="rv-h">🙋 AI done <i>to</i> people, not <i>with</i> them</span><span class="rv-body">A small team built pilots; the rest of the company never got to use AI themselves.</span></div>
+                  <div class="pilot-strip" aria-label="Six pilots, none on live data"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+                  <p class="tap-hint" style="margin: 0;">Six pilots · 0 on live data · 0 people using AI themselves</p>
+                </div>
+                <div class="three-dirs" aria-label="A person looking in three directions: Power BI, a launchpad and a SQL database without context">
+                  <div class="tgt t1">Power BI<small>reports</small></div>
+                  <div class="tgt t2">Launchpad<small>apps &amp; tiles</small></div>
+                  <div class="tgt t3">SQL database<small>no context</small></div>
+                  <svg viewBox="0 0 640 470" aria-hidden="true">
+                    <defs><marker id="r-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="var(--aimm-orange)" /></marker></defs>
+                    <line x1="80" y1="450" x2="560" y2="450" stroke="var(--border)" stroke-width="3" stroke-dasharray="6 8" />
+                    <g transform="translate(320 450)" stroke="var(--text)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="-26" y1="0" x2="-14" y2="-100" /><line x1="26" y1="0" x2="14" y2="-100" />
+                      <line x1="0" y1="-100" x2="0" y2="-215" />
+                      <line x1="0" y1="-195" x2="-78" y2="-160" /><line x1="0" y1="-195" x2="78" y2="-160" />
+                      <circle cx="0" cy="-252" r="36" fill="var(--surface)" />
+                      <circle cx="-12" cy="-256" r="3.5" fill="var(--text)" stroke="none" /><circle cx="12" cy="-256" r="3.5" fill="var(--text)" stroke="none" />
+                      <path d="M-10 -236 Q0 -231 10 -236" />
+                    </g>
+                    <g fill="var(--muted)" font-size="30" font-weight="800" font-family="inherit"><text x="215" y="150">?</text><text x="405" y="140">?</text><text x="312" y="105">?</text></g>
+                    <g stroke="var(--aimm-orange)" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#r-arrow)">
+                      <path d="M286 196 Q200 170 120 175" /><path d="M320 158 Q322 110 322 70" /><path d="M354 196 Q440 170 520 175" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>Ask the room: how many AI pilots has your company run, and how many are used on live data today? The figure in the middle is all of us on a Monday: three places to look, none of them with context.</p></aside>
+          </section>
+
+          <!-- 3 · Maturity -->
+          <section class="slide" id="r-maturity" data-title="Where most manufacturers stand">
+            <div class="kicker">Where most manufacturers stand</div>
+            <h2>Between experimenting and piloting</h2>
+            <div class="grow center-v">
+              <div class="mat4">
+                <div class="st"><b>28%</b><h3>1 · Experiment &amp; prepare</h3><p>Educating people, setting AI policies, making data accessible.</p></div>
+                <div class="st here"><b>34%</b><h3>2 · Build pilots &amp; capabilities</h3><p>Simplifying and automating processes, creating use cases, sharing data through APIs.</p></div>
+                <div class="st"><b>31%</b><h3>3 · AI ways of working</h3><p>Scaling platforms, architecting for reuse, exploring autonomous <span class="term" data-t="agent">agents</span>.</p></div>
+                <div class="st"><b>7%</b><h3>4 · AI future-ready</h3><p>AI embedded in decisions and processes; AI-enabled services for customers.</p></div>
+              </div>
+              <p class="src" style="margin: 10px 0 18px;">Share of enterprises per stage — MIT CISR Enterprise AI Maturity Model (Weill, Woerner &amp; Sebastian, 2024)</p>
+              <h3>Three gaps to close before stage 3</h3>
+              <div class="gaps">
+                <div class="rv"><span class="rv-h">1 · A Data &amp; AI focus team</span><span class="rv-body">Someone owns the roadmap, the platform and the use-case backlog — not a side job.</span></div>
+                <div class="rv"><span class="rv-h">2 · Change management for AI</span><span class="rv-body">People learn to work with AI: <span class="term" data-t="literacy">AI literacy</span>, time to try, leaders who use it themselves.</span></div>
+                <div class="rv"><span class="rv-h">3 · A clear cloud choice</span><span class="rv-body">One primary cloud and one data platform, so every project doesn’t start with an infrastructure debate.</span></div>
+              </div>
+              <div class="click-hint">👆 Click a gap to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>Many mid-sized manufacturers tick most boxes of stage 1 and some of stage 2. The three gaps come up in almost every company I talk to.</p></aside>
+          </section>
+
+          <!-- 4 · Three horizons -->
+          <section class="slide" id="r-horizons" data-title="Three horizons, the whole company">
+            <div class="kicker">The idea</div>
+            <h2>Three horizons, the whole company</h2>
+            <div class="grow center-v">
+              <div class="hzs">
+                <div class="hzc hz-now"><span class="when">Now · 0–6 months</span><h3>Help yourself</h3><p>Give people safe AI tools, and teach them to use them.</p>
+                  <ul><li>An assistant seat for office staff</li><li>Task-specific tools: visuals, translation, meetings</li><li>Policy, training and champions</li></ul>
+                  <div class="tools"><b>Mostly buy</b> · Copilot, Claude, ChatGPT, Gemini</div></div>
+                <div class="hzc hz-next"><span class="when">Next · 6–18 months</span><h3>Connect the workflows</h3><p>Link AI to mail, documents, ERP and MES.</p>
+                  <ul><li>Document extraction: RFQs, confirmations, certificates</li><li>Knowledge assistants that cite sources</li><li>Ask-your-data and first agents that act</li></ul>
+                  <div class="tools"><b>Mostly configure</b> · Copilot Studio, MCP connectors, Databricks, Snowflake, Fabric</div></div>
+                <div class="hzc hz-later"><span class="when">Later · 18–36 months</span><h3>Watchdogs &amp; edge</h3><p>Small, specialised models that watch the business and the machines around the clock.</p>
+                  <ul><li>Planning, machine and cost watchdogs</li><li>Personalised newsletters</li><li>AI at the machine</li></ul>
+                  <div class="tools"><b>More build</b> · fine-tuned small models, decision models, local GPUs, edge devices</div></div>
+              </div>
+              <div class="dept-strip">{Object.values(DEPTS).map((d) => <span>{d.ic} {d.name}</span>)}</div>
+            </div>
+            <aside class="notes"><p>The horizons overlap: you keep adding “now” use cases while building “next”. The point is the order — people first, then connected workflows, then specialised models.</p></aside>
+          </section>
+
+          <!-- 5 · Divider Now -->
+          <section class="slide divider d-now" id="r-div-now" data-title="Now — help yourself">
+            <div class="dv-letter sm">Now</div>
+            <div class="dv-k">Horizon 1 · 0–6 months</div>
+            <h2>Help yourself</h2>
+            <p>Safe AI tools for everyone — and the skills to use them</p>
+          </section>
+
+          <!-- 6 · Seats -->
+          <section class="slide" id="r-seats" data-title="Which assistant for whom?">
+            <div class="kicker">Now · an AI assistant on every desk</div>
+            <h2>Which assistant for whom?</h2>
+            <div class="grow center-v">
+              <div class="seats">
+                <div class="rv"><span class="rv-h">Microsoft 365 Copilot</span><span class="rv-sub">Inside Outlook, Teams, Word, Excel</span><span class="rv-body"><b>Good for</b> office staff who live in Microsoft 365: it works on your mail, chats and files, with your permissions. <b>Watch:</b> value depends on tidy SharePoint permissions; a paid add-on per user.</span></div>
+                <div class="rv"><span class="rv-h">Claude</span><span class="rv-sub">Desktop and web app, Claude Code</span><span class="rv-body"><b>Good for</b> long documents, analysis, writing and code — engineers and analysts. Connectors (<span class="term" data-t="mcp">MCP</span>) reach other systems. <b>Watch:</b> a second tool next to Microsoft 365 — be clear who gets which.</span></div>
+                <div class="rv"><span class="rv-h">ChatGPT</span><span class="rv-sub">Business / Enterprise</span><span class="rv-body"><b>Good for</b> broad everyday use, data analysis and images; many people already know it. <b>Watch:</b> stop shadow use of personal accounts by offering the business version.</span></div>
+                <div class="rv"><span class="rv-h">Gemini</span><span class="rv-sub">For Google Workspace</span><span class="rv-body"><b>Good for</b> companies on Gmail and Google Docs. <b>Watch:</b> mostly relevant if you are a Google shop.</span></div>
+                <div class="rv"><span class="rv-h">Task-specific services</span><span class="rv-sub">Images, video, translation, transcription</span><span class="rv-body"><b>Examples:</b> Higgsfield or Adobe Firefly for visuals and video, DeepL for translation, meeting transcription. <b>Watch:</b> each one is another vendor to check for data handling.</span></div>
+                <div class="rv"><span class="rv-h">Coding assistants</span><span class="rv-sub">For engineers who script</span><span class="rv-body"><b>Examples:</b> Claude Code, GitHub Copilot, Cursor — engineers automate their own chores. <b>Watch:</b> review and version-control anything that goes near a machine.</span></div>
+              </div>
+              <p class="moat">💡 The model is not the moat: Claude and OpenAI models also appear inside Copilot, Microsoft Foundry, AWS Bedrock, Databricks and Snowflake. Choose by where people work and where your data lives.</p>
+              <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>A common split: Copilot for everyone in Microsoft 365, plus Claude or ChatGPT seats for the power users — engineers, analysts, marketing. Don’t buy everything for everyone; start with volunteers and measure.</p></aside>
+          </section>
+
+          <!-- 7 · Seat calculator -->
+          <section class="slide demo" id="r-calc" data-title="Is a seat worth it?">
+            <div class="kicker">Now · try it</div>
+            <h2>Is an AI seat worth it?</h2>
+            <div class="grow center-v">
+              <div class="sc">
+                <div class="card sc-ctl">
+                  <label for="sc-people">Office staff with a seat <span id="sc-people-v"></span></label>
+                  <input id="sc-people" type="range" min="10" max="300" step="5" value="80" />
+                  <label for="sc-adopt">Of whom use it every day <span id="sc-adopt-v"></span></label>
+                  <input id="sc-adopt" type="range" min="10" max="100" step="5" value="60" />
+                  <label for="sc-mins">Time saved per active user per day <span id="sc-mins-v"></span></label>
+                  <input id="sc-mins" type="range" min="0" max="60" step="1" value="15" />
+                  <label for="sc-rate">Loaded cost per hour <span id="sc-rate-v"></span></label>
+                  <input id="sc-rate" type="range" min="30" max="120" step="5" value="60" />
+                  <label for="sc-seat">Seat price per user per month <span id="sc-seat-v"></span></label>
+                  <input id="sc-seat" type="range" min="0" max="60" step="1" value="30" />
+                </div>
+                <div class="card sc-out">
+                  <div class="sc-row"><span>Time saved / year</span><div class="tr"><div class="fl v" id="sc-bar-v"></div></div><b id="sc-value"></b></div>
+                  <div class="sc-row"><span>Seats / year</span><div class="tr"><div class="fl c" id="sc-bar-c"></div></div><b id="sc-cost"></b></div>
+                  <div><div class="sc-net" id="sc-net"></div><p class="sc-note">net value per year</p></div>
+                  <p class="sc-be">Break-even: <b id="sc-be"></b> saved per active user per day.</p>
+                  <p class="sc-note">Assumes 220 working days. You pay for every seat, but only daily users save time — adoption matters more than price.</p>
+                </div>
+              </div>
+            </div>
+            <aside class="notes"><p>Move the adoption slider down to 20% to show why training and champions matter more than the licence price. Break-even is usually a few minutes a day.</p></aside>
+          </section>
+
+          <!-- 8 · Guardrails -->
+          <section class="slide" id="r-guard" data-title="Guardrails">
+            <div class="kicker">Now · guardrails</div>
+            <h2>Make it safe — then make it normal</h2>
+            <div class="grow center-v">
+              <div class="flip-grid cult guard">
+                <div class="flip"><div class="fr">😟 “They’ll train on our drawings”</div><div class="bk">Business plans typically exclude training on your data — check the contract, and keep confidential data out of consumer apps.</div></div>
+                <div class="flip"><div class="fr">😟 “People will paste anything”</div><div class="bk">Three data classes — public, internal, confidential — and a one-page <span class="term" data-t="aup">acceptable-use policy</span>: which tool for which class.</div></div>
+                <div class="flip"><div class="fr">😟 “Nobody will use it”</div><div class="bk"><span class="term" data-t="champions">AI champions</span> per department, one hour of hands-on training per team, and a channel to share prompts that worked.</div></div>
+                <div class="flip"><div class="fr">😟 “The EU AI Act forbids it”</div><div class="bk">Everyday assistants aren’t high-risk. The duty that already applies is <span class="term" data-t="literacy">AI literacy</span>: train your people (since February 2025).</div></div>
+                <div class="flip"><div class="fr">😟 “AI makes mistakes”</div><div class="bk">So do people. A named person stays accountable for every output that leaves the building.</div></div>
+                <div class="flip key"><div class="fr">💡 Key insight</div><div class="bk">Measure adoption, not licences: weekly active users and hours saved.</div></div>
+              </div>
+              <div class="click-hint">👆 Click a card to flip it <button type="button" data-open-all data-open-label="Flip all" data-close-label="Flip back">Flip all</button></div>
+            </div>
+            <aside class="notes"><p>Ask the room for the objection before flipping. This is not legal advice: check contracts and the EU AI Act obligations that apply to your specific uses.</p></aside>
+          </section>
+
+          <!-- 9 · Divider Next -->
+          <section class="slide divider d-next" id="r-div-next" data-title="Next — connect the workflows">
+            <div class="dv-letter sm">Next</div>
+            <div class="dv-k">Horizon 2 · 6–18 months</div>
+            <h2>Connect the workflows</h2>
+            <p>From chatting with AI to AI inside your processes</p>
+          </section>
+
+          <!-- 10 · Four patterns -->
+          <section class="slide" id="r-patterns" data-title="Four patterns">
+            <div class="kicker">Next · four patterns</div>
+            <h2>Four patterns cover most use cases</h2>
+            <div class="grow center-v">
+              <div class="pat">
+                <div class="rv"><span class="rv-h">📥 Document extraction</span><span class="rv-body">Turn PDFs and mails into fields in ERP — RFQs, order confirmations, material certificates, invoices — and let a person approve.<span class="ex">Under the hood: <span class="term" data-t="idp">document extraction</span> with a schema per document type; the checks themselves are plain rules.</span></span></div>
+                <div class="rv"><span class="rv-h">🧠 Knowledge assistant</span><span class="rv-body">Answers from your own documents, with links to the source: work instructions, lessons learned, manuals.<span class="ex">Under the hood: <span class="term" data-t="rag">RAG</span> — search first, then answer, respecting folder permissions.</span></span></div>
+                <div class="rv"><span class="rv-h">💬 Ask your data</span><span class="rv-body">“Which orders will be late this week, and why?” — answered from ERP and MES, in plain language.<span class="ex">Under the hood: <span class="term" data-t="textsql">text-to-SQL</span> on a <span class="term" data-t="semantic">semantic layer</span>. This is the cure for the SQL database without context.</span></span></div>
+                <div class="rv"><span class="rv-h">🤖 Agents that act</span><span class="rv-body">Chase suppliers, update the risk log, draft the weekly report — first as drafts for approval, later on their own.<span class="ex">Under the hood: an <span class="term" data-t="agent">agent</span> with tools via <span class="term" data-t="mcp">MCP</span>, permissions per action, and a log of everything it did.</span></span></div>
+              </div>
+              <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>Almost every “next” use case in the explorer is one of these four patterns, or a combination. Once you can do each pattern once, you can repeat it across departments.</p></aside>
+          </section>
+
+          <!-- 11 · Same use case, six environments -->
+          <section class="slide demo" id="r-doc" data-title="One use case, six environments">
+            <div class="kicker">Next · same use case, six environments · click a tab</div>
+            <h2>Document extraction: six places to run it</h2>
+            <div class="dt-tabs" id="dt-tabs" role="tablist" aria-label="Platforms"></div>
+            <div class="card dt-panel" id="dt-panel"></div>
+            <p class="tap-hint" style="margin: 10px 0 0;">Illustrative architectures at the time of writing. Products change fast — check current features, prices and regional availability.</p>
+            <aside class="notes"><p>Same business outcome, six very different environments. The right one depends on where your documents arrive, where your data lives, and who will maintain it — not on which model is best this month.</p></aside>
+          </section>
+
+          <!-- 12 · Where should AI run? -->
+          <section class="slide" id="r-env" data-title="Where should AI run?">
+            <div class="kicker">Where should AI run? · click a step</div>
+            <h2>Six environments, from buy to build</h2>
+            <div class="env-row" id="env-row"></div>
+            <div class="env-scale"><span>← Buy: faster, less control</span><span>Build: more control, more work →</span></div>
+            <div class="card env-detail" id="env-detail"></div>
+            <aside class="notes"><p>Most companies end up using three or four of these at once: seats for everyone, a low-code layer, one data platform — and a local or edge setup only where data or latency demands it.</p></aside>
+          </section>
+
+          <!-- 13 · Build or buy -->
+          <section class="slide demo" id="r-bb" data-title="Build, configure or buy?">
+            <div class="kicker">Decide · try it with your own use case</div>
+            <h2>Build, configure or buy?</h2>
+            <div class="grow center-v">
+              <div class="bb-wrap">
+                <div id="bb"></div>
+                <div class="card bb-key">
+                  <div><span class="bb bb-buy">Buy</span>A licence or SaaS service. Fastest — you rent the innovation.</div>
+                  <div><span class="bb bb-configure">Configure</span>Assemble on platforms you already own. Most next-horizon use cases.</div>
+                  <div><span class="bb bb-build">Build</span>Your own models and apps — only where it sets you apart, or no one sells it.</div>
+                  <div style="border-top: 1px solid var(--border); padding-top: 10px;"><b>Rule of thumb:</b> buy the commodity, configure the workflow, build the differentiator.</div>
+                </div>
+              </div>
+            </div>
+            <aside class="notes"><p>Ask someone in the room for a use case and answer the questions together. The order matters: hard constraints — latency, data sensitivity — come first.</p></aside>
+          </section>
+
+          <!-- 14 · Divider Later -->
+          <section class="slide divider d-later" id="r-div-later" data-title="Later — watchdogs and edge">
+            <div class="dv-letter sm">Later</div>
+            <div class="dv-k">Horizon 3 · 18–36 months</div>
+            <h2>Watchdogs &amp; edge</h2>
+            <p>Small, specialised models that watch the business — and the machines</p>
+          </section>
+
+          <!-- 15 · Watchdogs -->
+          <section class="slide" id="r-watch" data-title="Watchdogs">
+            <div class="kicker">Later · watchdogs</div>
+            <h2>Watchdogs: small models that never sleep</h2>
+            <div class="wd-flow">
+              <div><b>Sense</b><span>live data from ERP, MES, <span class="term" data-t="uns">UNS</span></span></div>
+              <div><b>Judge</b><span>a small or decision model scores it</span></div>
+              <div><b>Tell</b><span>a message in Teams or the newsletter</span></div>
+              <div class="human"><b>Decide</b><span>a person acts</span></div>
+              <div><b>Learn</b><span>feedback improves the model</span></div>
+            </div>
+            <div class="wds">
+              <div class="rv"><span class="rv-h">🗓️ Planning watchdog</span><span class="rv-body">Checks the plan every hour against capacity, material and tools, and tells the planner which orders will slip, and why. <b>Tech:</b> SQL checks and an optimiser propose; a small model explains.</span></div>
+              <div class="rv"><span class="rv-h">🩺 Machine watchdog</span><span class="rv-body">“Spindle load 18% above the last 30 runs of this part.” <b>Tech:</b> <span class="term" data-t="anomaly">anomaly detection</span> on live machine data; a locally hosted small model writes the message.</span></div>
+              <div class="rv"><span class="rv-h">💰 Cost watchdog</span><span class="rv-body">Actual hours, material and scrap against the quote, per order — margin leaks found while the order still runs. <b>Tech:</b> SQL and anomaly detection on the data platform.</span></div>
+              <div class="rv"><span class="rv-h">📰 Personalised newsletter</span><span class="rv-body">Your orders, your machines, your KPIs — once a week, per role. <b>Tech:</b> numbers come from SQL, words from the model. Never the other way round.</span></div>
+              <div class="rv"><span class="rv-h">🧬 Why small, fine-tuned models?</span><span class="rv-body">A watchdog runs thousands of times a day. A <span class="term" data-t="slm">small model</span>, <span class="term" data-t="finetune">fine-tuned</span> on your examples, is cheaper, faster and more consistent, and can run on your own hardware. <b>Path:</b> prototype with a big model → review 500–2,000 examples → fine-tune an <span class="term" data-t="openweight">open model</span> → test on held-out cases → deploy and monitor.</span></div>
+              <div class="rv"><span class="rv-h">🎯 Decision models</span><span class="rv-body">Some questions need a label, not an essay: which failure mode? how severe? <span class="term" data-t="decision">Decision models</span> such as Jev (TypeSafe AI, 2026) return a typed answer with a probability. <b>Watch:</b> new technology — test against a hand-tagged sample first; a well-formed answer is not necessarily a correct one.</span></div>
+            </div>
+            <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            <aside class="notes"><p>The watchdog never decides. It senses, judges and tells; a person decides; the decision becomes training data. That loop is what makes it better every month.</p></aside>
+          </section>
+
+          <!-- 16 · Edge -->
+          <section class="slide" id="r-edge" data-title="AI at the edge">
+            <div class="kicker">Later · AI at the edge</div>
+            <h2>AI next to the machine</h2>
+            <div class="grow center-v">
+              <div class="edge-grid">
+                <div class="edge-cards">
+                  <div class="rv"><span class="rv-h">⚡ Why at the edge?</span><span class="rv-body">Decisions in milliseconds, work without internet, keep the OT network isolated, and keep images and process data on the shop floor.</span></div>
+                  <div class="rv"><span class="rv-h">📷 Vision inspection</span><span class="rv-body">A camera and a <span class="term" data-t="quant">quantised</span> vision model check every part. Buy from a vision vendor first; build only for what no vendor handles.</span></div>
+                  <div class="rv"><span class="rv-h">🛜 Offline operator assistant</span><span class="rv-body">A quantised <span class="term" data-t="slm">small model</span> on an industrial PC answers from the machine manual — no cloud needed.</span></div>
+                  <div class="rv"><span class="rv-h">🧰 Hardware and software</span><span class="rv-body">NVIDIA Jetson-class modules or industrial PCs with a <span class="term" data-t="gpu">GPU</span> or NPU; runtimes such as TensorRT, OpenVINO, ONNX Runtime or llama.cpp.</span></div>
+                </div>
+                <div class="card">
+                  <h3>How quantisation shrinks a model</h3>
+                  <p style="font-size: 19px; margin: 0 0 16px;">Memory for the weights of an 8-billion-parameter model:</p>
+                  <div class="qbars">
+                    <div class="qbar"><span>16-bit</span><div class="tr"><div class="fl" style="width: 100%;"></div></div><b>16 GB</b></div>
+                    <div class="qbar"><span>8-bit</span><div class="tr"><div class="fl q8" style="width: 50%;"></div></div><b>8 GB</b></div>
+                    <div class="qbar"><span>4-bit</span><div class="tr"><div class="fl q4" style="width: 25%;"></div></div><b>4 GB</b></div>
+                  </div>
+                  <p style="font-size: 19px; margin: 16px 0 0;">A quarter of the memory — small enough for an edge device, at a small cost in quality. Add some memory for the conversation itself.</p>
+                </div>
+              </div>
+              <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>8 billion parameters × 2 bytes = 16 GB at 16-bit; 4-bit is half a byte per parameter. That arithmetic is why quantisation makes edge AI possible.</p></aside>
+          </section>
+
+          <!-- 17 · Explorer -->
+          <section class="slide demo" id="r-explorer" data-title="Use-case explorer">
+            <div class="kicker">Explore · pick a department, then a use case</div>
+            <h2>{N} use cases across the company</h2>
+            <div class="ux-top"><div class="seg-control ux-depts" id="ux-depts" aria-label="Department"></div></div>
+            <div class="ux">
+              <div class="ux-grid" id="ux-grid"></div>
+              <div class="card ux-detail" id="ux-detail"></div>
+            </div>
+            <aside class="notes"><p>Let the audience pick their own department. For technical listeners, open “Technical details”: pattern, platforms, data and effort.</p></aside>
+          </section>
+
+          <!-- 18 · Enablers -->
+          <section class="slide" id="r-enable" data-title="What has to be true">
+            <div class="kicker">What has to be true</div>
+            <h2>Six enablers — the technology is the easy part</h2>
+            <div class="grow center-v">
+              <div class="enable6">
+                <div class="rv"><span class="rv-h">👥 A small Data &amp; AI team</span><span class="rv-body">A product owner, a data engineer and an AI engineer — plus champions in every department. Not a lab: a team that ships.</span></div>
+                <div class="rv"><span class="rv-h">🔄 Change management</span><span class="rv-body"><span class="term" data-t="literacy">AI literacy</span> for everyone, time to experiment, and leaders who use AI themselves. Celebrate the first wins loudly.</span></div>
+                <div class="rv"><span class="rv-h">☁️ One cloud, one platform</span><span class="rv-body">Choose a primary cloud and one data platform. Every extra platform doubles the cost and the skills you need.</span></div>
+                <div class="rv"><span class="rv-h">🧱 A data foundation</span><span class="rv-body">A <span class="term" data-t="semantic">semantic layer</span> and live shop-floor data through a <span class="term" data-t="uns">Unified Namespace</span>. Without them, every AI project starts with a database nobody understands.</span></div>
+                <div class="rv"><span class="rv-h">🛡️ Governance &amp; security</span><span class="rv-body">Data classes, an acceptable-use policy, vendor checks and a log of what agents do. Light, but written down.</span></div>
+                <div class="rv"><span class="rv-h">🤝 Partners in sprints</span><span class="rv-body">Bring in a partner for two- to six-week sprints to build <i>with</i> your team, not <i>for</i> it. The knowledge has to stay in-house.</span></div>
+              </div>
+              <div class="click-hint">👆 Click a card to open it <button type="button" data-open-all>Open all</button></div>
+            </div>
+            <aside class="notes"><p>The first three are the gaps from the maturity slide. The data foundation is what turns six pilots on demo data into use cases on live data.</p></aside>
+          </section>
+
+          <!-- 19 · Roadmap -->
+          <section class="slide demo" id="r-roadmap" data-title="A 36-month roadmap">
+            <div class="kicker">Putting it together</div>
+            <h2>A 36-month roadmap</h2>
+            <div class="grow center-v">
+            <div class="rm">
+              <div class="rh" style="border: 0;"></div>
+              <div class="rh hz-now"><b>Now</b><span>0–6 months</span></div>
+              <div class="rh hz-next"><b>Next</b><span>6–18 months</span></div>
+              <div class="rh hz-later"><b>Later</b><span>18–36 months</span></div>
+              <div class="lane">👥 People</div>
+              <div class="c hz-now">Seats for volunteers, then office staff · AI literacy training · a champion per department</div>
+              <div class="c hz-next">Departments own their workflows · shared library of prompts and agents</div>
+              <div class="c hz-later">AI ways of working: each team runs and improves its own agents</div>
+              <div class="lane">🏛️ Platform</div>
+              <div class="c hz-now">Acceptable-use policy · choose primary cloud and data platform</div>
+              <div class="c hz-next">Semantic layer · MCP connectors to ERP, MES and QMS</div>
+              <div class="c hz-later">Local GPUs or edge where needed · MLOps for small models</div>
+              <div class="lane">🎯 Use cases</div>
+              <div class="c hz-now"><b>Buy:</b> five quick wins per department</div>
+              <div class="c hz-next"><b>Configure:</b> three to five connected workflows</div>
+              <div class="c hz-later"><b>Build:</b> first watchdogs and edge pilots</div>
+              <div class="lane">📏 Measure</div>
+              <div class="c hz-now">Weekly active users · hours saved</div>
+              <div class="c hz-next">Quote lead time · errors caught early</div>
+              <div class="c hz-later">On-time delivery · OEE · margin per order</div>
+            </div>
+            <div class="monday"><b>Start on Monday</b><ol><li>Write a one-page AI policy</li><li>Give 20 volunteers a seat</li><li>Name a champion per department</li><li>Collect 30 use cases with the explorer</li><li>Pick three and measure them</li></ol></div>
+            </div>
+            <aside class="notes"><p>The measures change per horizon: first adoption, then process speed, then business KPIs. Don’t promise OEE gains from assistant seats.</p></aside>
+          </section>
+
+          <!-- 20 · Key terms -->
+          <section class="slide" id="r-terms" data-title="Key terms">
+            <div class="kicker">Words to remember</div>
+            <h2>Key terms — can you explain them?</h2>
+            <div class="gl-grid" id="gl-grid" data-keys="llm,slm,openweight,agent,mcp,rag,finetune,quant,edge,decision,idp,textsql,semantic,lakehouse,uns,vlm,mlops,token,hallucination,aup,literacy,lowcode,gpu,champions"></div>
+            <div class="click-hint" style="margin-top: 12px;">👆 Try to explain a term, then click to check <button type="button" data-open-all data-open-label="Flip all" data-close-label="Flip back">Flip all</button></div>
+            <aside class="notes"><p>The article below the slides has the full glossary.</p></aside>
+          </section>
+
+          <!-- 21 · Thanks -->
+          <section class="slide" id="r-thanks" data-title="Thank you">
+            <div class="row grow" style="align-items: center; gap: 80px;">
+              <div style="flex: 1.3;">
+                <div class="kicker">Thank you</div>
+                <h1 style="color: var(--aimm-burgundy);">Questions?</h1>
+                <ul class="contact">
+                  <li><span>This talk</span><b>nitishsingh.com/slides/ai-roadmap</b></li>
+                  <li><span>Go deeper</span><b>nitishsingh.com/slides/data-platform</b></li>
+                  <li><span>LinkedIn</span><b>linkedin.com/in/nitish-singh</b></li>
+                </ul>
+              </div>
+              <div class="qr-box" set:html={qr} aria-label="QR code linking to this article" />
+            </div>
+            <aside class="notes"><p>The QR code opens this page: the slides, the article, the use-case catalogue and the glossary.</p></aside>
+          </section>
+        </div>
+
+        <div class="progress"><div class="bar"></div></div>
+        <div class="hud" role="toolbar" aria-label="Presentation controls">
+          <button id="hud-prev" title="Previous (←)" aria-label="Previous slide">←</button>
+          <span class="count" id="hud-count">1 / 21</span>
+          <button id="hud-next" title="Next (→)" aria-label="Next slide">→</button>
+          <button id="hud-overview" title="All slides (O)">Slides</button>
+          <button id="hud-notes" title="Speaker notes (N)">Notes</button>
+          <button id="hud-theme" title="Light / dark (T)">Theme</button>
+          <button id="hud-full" title="Fullscreen (F)">Fullscreen</button>
+          <button id="hud-help" title="Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        </div>
+        <div class="notes-panel" id="notes" hidden></div>
+        <div class="overlay" id="overview" hidden><h2>All slides</h2><div class="ov-grid"></div></div>
+        <div class="overlay" id="help" hidden>
+          <div class="help-box">
+            <h2>Keyboard shortcuts</h2>
+            <table>
+              <tr><td><kbd>→</kbd><kbd>Space</kbd><kbd>PgDn</kbd></td><td>Next slide (clickers work too)</td></tr>
+              <tr><td><kbd>←</kbd><kbd>PgUp</kbd></td><td>Previous slide</td></tr>
+              <tr><td><kbd>F</kbd></td><td>Fullscreen</td></tr>
+              <tr><td><kbd>O</kbd></td><td>All slides</td></tr>
+              <tr><td><kbd>N</kbd></td><td>Speaker notes</td></tr>
+              <tr><td><kbd>T</kbd></td><td>Light / dark theme</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Close an explanation / overlays / stop presenting</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="viewer-bar" aria-label="Slide controls">
+        <button type="button" data-deck="prev" aria-label="Previous slide">←</button>
+        <span class="count" data-deck="count">1 / 21</span>
+        <button type="button" data-deck="next" aria-label="Next slide">→</button>
+        <button type="button" data-deck="overview">All slides</button>
+        <button type="button" class="present" data-deck="present">⛶ Present</button>
+        <span class="hint">Click the slides, then use ← → · tap underlined words</span>
+      </div>
+      </div>
+
+      <article class="prose">
+        <p class="lede">
+          Ask a manufacturer about AI and you will usually hear about pilots. A familiar version of
+          the story goes like this: six AI pilots in two years, and not one of them running on live
+          data. Meanwhile people look in three directions for information — a Power BI report, an
+          app launchpad, a SQL database nobody can explain — and most colleagues have never used AI
+          on their own work.
+        </p>
+        <p>
+          This article is a roadmap out of that situation, for a whole manufacturing company: the
+          machines and operators, but also sales, marketing, supply chain, engineering, finance and
+          management. It is written for business readers; if you are technical, every card and
+          use case has a deeper layer — which platform, which data, build or buy. Words with a
+          <span class="term" data-t="rag">dotted underline</span> show a short explanation when you
+          hover over or tap them.
+        </p>
+
+        <h2>Where most manufacturers stand</h2>
+        <p>
+          MIT CISR's <a href={MIT} target="_blank" rel="noopener">Enterprise AI Maturity Model</a>
+          sorts companies into four stages: experiment and prepare (28% of the enterprises
+          surveyed), build pilots and capabilities (34%), develop AI ways of working (31%), and
+          become AI future-ready (7%). Many mid-sized manufacturers sit between the first two: some
+          policies, some pilots, data partly accessible.
+        </p>
+        <p>
+          Three gaps come up again and again on the way to stage 3: a <strong>Data &amp; AI focus
+          team</strong> that owns the roadmap, <strong>change management</strong> so that people
+          actually work differently, and a <strong>clear cloud choice</strong> so that every
+          project doesn't start with an infrastructure debate.
+        </p>
+        <p class="try">See the four stages and the three gaps on <a href="#3" data-slide="3">slide 3</a>.</p>
+
+        <h2>Three horizons, the whole company</h2>
+        <p>
+          The roadmap has three overlapping horizons. <strong>Now</strong> (0–6 months) is about
+          helping people help themselves: safe AI assistants and the skills to use them.
+          <strong>Next</strong> (6–18 months) connects AI to the company's workflows — mail,
+          documents, ERP, MES. <strong>Later</strong> (18–36 months) brings small, specialised
+          models that watch the business and the machines around the clock, some of them running
+          right next to the machine.
+        </p>
+        <p>
+          The order matters. Pilots stall when AI is something a small team does <em>to</em> the
+          business. Starting with people creates demand, skills and dozens of use-case ideas —
+          and it makes the later, harder work much easier to justify.
+        </p>
+
+        <h2>Now: help yourself</h2>
+        <p>
+          The fastest value in year one is in the office, not on the machines. Give people an AI
+          assistant and most of them will find a use for it within a week: reading a 60-page RFQ,
+          comparing three supplier quotes, drafting an 8D report, building an Excel formula,
+          turning meeting notes into actions.
+        </p>
+        <p>Which assistant? It depends on where people work:</p>
+        <ul>
+          <li><strong>Microsoft 365 Copilot</strong> works inside Outlook, Teams, Word and Excel, on your own mail and files. It is the natural default in a Microsoft company — but it is only as good as your SharePoint permissions are tidy.</li>
+          <li><strong>Claude</strong> is strong on long documents, analysis, writing and code, which makes it popular with engineers and analysts; <span class="term" data-t="mcp">MCP</span> connectors let it reach other systems, and Claude Code helps engineers who script.</li>
+          <li><strong>ChatGPT</strong> (Business or Enterprise) is the one many people already know; offering the business version is the best cure for shadow use of personal accounts.</li>
+          <li><strong>Gemini</strong> makes the most sense if you run on Google Workspace.</li>
+          <li><strong>Task-specific services</strong> fill the gaps: Higgsfield or Adobe Firefly for marketing visuals and video, DeepL for translation, transcription for meetings.</li>
+        </ul>
+        <p>
+          A common split is Copilot for everyone in Microsoft 365, plus Claude or ChatGPT seats for
+          the power users. And remember that the model is not the moat: Claude and OpenAI models
+          also appear inside Copilot, Microsoft Foundry, AWS Bedrock, Databricks and Snowflake.
+          Choose by where people work and where your data lives.
+        </p>
+        <p>
+          Is a seat worth it? At €30 per user per month and a loaded cost of €60 per hour, break-even
+          is under two minutes saved per user per day — or under three if only 60% of people use it
+          daily. The real risk isn't the price but adoption: you pay for every seat, and only the
+          people who use it save time.
+        </p>
+        <p class="try">Play with headcount, adoption and price on <a href="#7" data-slide="7">slide 7</a>.</p>
+        <p>
+          Guardrails make it safe enough to make it normal: three data classes (public, internal,
+          confidential), a one-page <span class="term" data-t="aup">acceptable-use policy</span>
+          that says which tool is allowed for which class, business plans whose terms exclude
+          training on your data, and a named person accountable for every output that leaves the
+          building. Under the EU AI Act, everyday assistants are not high-risk; the duty that
+          already applies to every company using AI is <span class="term" data-t="literacy">AI
+          literacy</span>. So train people — <span class="term" data-t="champions">AI
+          champions</span> in each department, an hour of hands-on practice per team, and a channel
+          to share what worked. Then measure weekly active users and hours saved, not licences.
+        </p>
+
+        <h2>Next: connect the workflows</h2>
+        <p>
+          Once people use AI on their own work, the next step is AI inside the company's
+          processes. Four patterns cover most use cases:
+        </p>
+        <ul>
+          <li><strong>Document extraction</strong> turns PDFs and mails into fields in ERP — RFQs, order confirmations, material certificates, invoices — with a person approving. AI only reads the document; the checks themselves are plain rules.</li>
+          <li><strong>Knowledge assistants</strong> answer from your own documents with links to the source, using <span class="term" data-t="rag">RAG</span>: lessons learned, manuals, work instructions in the operator's own language.</li>
+          <li><strong>Ask your data</strong> answers questions such as “which orders will be late this week, and why?” from ERP and MES, using <span class="term" data-t="textsql">text-to-SQL</span>. It only works on top of a <span class="term" data-t="semantic">semantic layer</span> — the cure for the SQL database without context.</li>
+          <li><strong>Agents that act</strong> chase suppliers, update the project risk log or draft the weekly report — first as drafts for approval, later on their own, with clear permissions and a log of everything they did.</li>
+        </ul>
+        <p>
+          Here the practical question changes from “which AI?” to “which environment?”. Take
+          document extraction. In a Microsoft company, Power Automate and Copilot Studio can pick up
+          a mail, extract the fields and put an approval card in Teams. With Claude, an analyst can
+          do it interactively in a project, and a small service on the Claude API can run it
+          unattended. If your lakehouse runs on Databricks, <code>ai_parse_document</code> and
+          <code>ai_query</code> put the extracted fields right next to your ERP and MES tables; on
+          Snowflake, <code>AI_EXTRACT</code> does the same in SQL. Microsoft Foundry and AWS Bedrock
+          offer document services for developers who build their own app. And if customer NDAs
+          don't allow drawings in any cloud, an open vision-language model on your own GPU server
+          does the job — at lower accuracy, and with you maintaining everything.
+        </p>
+        <p class="try">Compare the six set-ups side by side on <a href="#11" data-slide="11">slide 11</a>.</p>
+
+        <h2>Where should AI run?</h2>
+        <p>
+          That example generalises into six environments, from buying to building. Most companies
+          end up using three or four of them at once.
+        </p>
+        <div class="table-wrap">
+          <table class="env-table">
+            <thead><tr><th>Environment</th><th>Build or buy</th><th>Examples</th><th>Best for</th><th>Watch out</th></tr></thead>
+            <tbody>
+              {ENVS.map((e) => (
+                <tr><td><b>{e.ic} {e.name}</b></td><td><span class={`bb bb-${e.bb.toLowerCase()}`}>{e.bb}</span></td><td>{e.ex}</td><td>{e.best}</td><td>{e.watch}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="try">Click through the environments — data location, cost model and skills — on <a href="#12" data-slide="12">slide 12</a>.</p>
+
+        <h2>Build, configure or buy?</h2>
+        <p>
+          The rule of thumb: <strong>buy the commodity, configure the workflow, build the
+          differentiator</strong>. In practice, ask the hard constraints first. Must it react in
+          milliseconds or work offline next to a machine? Then it belongs at the edge. May the data
+          not leave the building? Then run open models on your own hardware. Is it a task every
+          company does the same way? Buy it. Does it live inside a system you already license? Use
+          that vendor's AI features and low-code agents. Is the data already curated in a data
+          platform? Bring the AI to the data. And only if it is core know-how that sets you apart —
+          your quoting logic, your process recipes — build it yourself, and keep the data and the
+          evaluation sets in-house.
+        </p>
+        <p class="try">Run your own use case through the questions on <a href="#13" data-slide="13">slide 13</a>.</p>
+
+        <h2>Later: watchdogs and the edge</h2>
+        <p>
+          The third horizon is where AI stops waiting to be asked. A watchdog senses live data,
+          judges it with a model, tells a person in Teams or in a weekly newsletter, and learns from
+          what that person decides. A <strong>planning watchdog</strong> checks the plan every hour
+          against capacity, material and tools. A <strong>machine watchdog</strong> spots unusual
+          behaviour and explains it in plain words. A <strong>cost watchdog</strong> compares actual
+          hours and material per order against the quote while the order is still running. And a
+          <strong>personalised newsletter</strong> gives every role its own weekly digest — with
+          numbers from SQL and only the words from the model.
+        </p>
+        <p>
+          Because a watchdog runs thousands of times a day, it is a good fit for a
+          <span class="term" data-t="slm">small language model</span>,
+          <span class="term" data-t="finetune">fine-tuned</span> on your own examples: cheaper,
+          faster, more consistent, and able to run on your own hardware. The usual path is to
+          prototype with a large model, collect and review a few hundred to a few thousand
+          examples, fine-tune an <span class="term" data-t="openweight">open-weight model</span>,
+          test it on cases it has never seen, and monitor it once it runs.
+        </p>
+        <p>
+          Some questions need a label rather than an essay — which failure mode is this
+          maintenance note about, and how severe is it? A new class of
+          <span class="term" data-t="decision">decision models</span>, such as Jev from TypeSafe AI
+          (launched in 2026), returns a typed answer with a probability instead of text. Tagging
+          thousands of free-text work orders this way can reveal recurring failures that nobody
+          saw. It is new technology, so test it against a hand-tagged sample and let engineers
+          review the uncertain cases: a well-formed answer is not necessarily a correct one.
+        </p>
+        <p>
+          Finally, some AI belongs next to the machine: vision inspection, millisecond decisions,
+          or an assistant that must work on an isolated OT network.
+          <span class="term" data-t="quant">Quantisation</span> makes that possible — an
+          8-billion-parameter model needs 16 GB of memory for its weights at 16-bit, but only about
+          4 GB at 4-bit. For vision inspection, buy from a vision vendor first and build only what
+          no vendor handles.
+        </p>
+        <p class="try">See the watchdogs on <a href="#15" data-slide="15">slide 15</a> and edge AI on <a href="#16" data-slide="16">slide 16</a>.</p>
+
+        <h2>What has to be true</h2>
+        <p>The technology is the easy part. Six enablers decide whether this roadmap works:</p>
+        <ol>
+          <li><strong>A small Data &amp; AI team</strong> — a product owner, a data engineer and an AI engineer, plus champions in every department. Not a lab, but a team that ships.</li>
+          <li><strong>Change management</strong> — AI literacy for everyone, time to experiment, and leaders who use AI themselves.</li>
+          <li><strong>One cloud, one data platform</strong> — every extra platform doubles the cost and the skills you need.</li>
+          <li><strong>A data foundation</strong> — a semantic layer and live shop-floor data through a <a href="/slides/uns/">Unified Namespace</a>. I wrote more about this in <a href="/slides/data-platform/">the data platform article</a>.</li>
+          <li><strong>Light governance</strong> — data classes, an acceptable-use policy, vendor checks, and a log of what agents do.</li>
+          <li><strong>Partners in sprints</strong> — bring in a partner for two- to six-week sprints to build <em>with</em> your team, so the knowledge stays in-house.</li>
+        </ol>
+        <p>
+          For agents in particular, the guardrails matter: where an agent may act, who approves,
+          and how its work is checked. The <a href="/slides/aimm-framework/">AIMM framework</a>
+          describes this for human and agentic work in manufacturing.
+        </p>
+
+        <h2>Start on Monday</h2>
+        <ol>
+          <li>Write a one-page AI policy.</li>
+          <li>Give 20 volunteers from different departments a seat.</li>
+          <li>Name a champion in each department.</li>
+          <li>Collect 30 use cases with the matrix below.</li>
+          <li>Pick three, and measure them.</li>
+        </ol>
+        <p class="try">See the full 36-month roadmap on <a href="#19" data-slide="19">slide 19</a>.</p>
+
+        <h2>All {N} use cases</h2>
+        <p>
+          Grouped by horizon. Open a use case for the technical details: the pattern, where it can
+          run, the data it needs, the effort and what to watch out for. On
+          <a href="#17" data-slide="17">slide 17</a> you can filter them by department.
+        </p>
+        {Object.entries(HZ).map(([hk, hv]) => (
+          <Fragment>
+            <h3 class={`hz-h hz-${hk}`}>{hv.name} · {hv.when} — {hv.tag}</h3>
+            <div class="uc-list">
+              {USE_CASES.filter((u) => u.hz === hk).map((u) => (
+                <details class="uc-art" id={`uc-${u.id}`}>
+                  <summary>{u.ic} {u.t} <small>· {DEPTS[u.d].name}</small><span class={`bb bb-${u.bb.toLowerCase()}`}>{u.bb}</span></summary>
+                  <p>{u.s} <em>{u.v}</em></p>
+                  <dl class="facts">
+                    <dt>Pattern</dt><dd>{PATTERNS[u.p]}</dd>
+                    <dt>Where it can run</dt><dd>{u.run.join(' · ')}</dd>
+                    <dt>Data needed</dt><dd>{u.data}</dd>
+                    <dt>Effort</dt><dd>{EFFORT[u.effort]}</dd>
+                    <dt>Watch out</dt><dd>{u.watch}</dd>
+                  </dl>
+                </details>
+              ))}
+            </div>
+          </Fragment>
+        ))}
+
+        <h2>Glossary</h2>
+        <dl class="glossary" id="gl-article"></dl>
+
+        <p class="note">
+          Product names are examples of what the market offers at the time of writing (December
+          2026), not endorsements; features, prices and regional availability change quickly. The
+          maturity figures are from MIT CISR's 2024 survey. This is not legal advice on the EU AI
+          Act or on vendor contracts.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <a href="/">nitishsingh.com</a>
+      <a href="/slides/aimm-framework/">Article: the AIMM framework</a>
+      <a href="/slides/data-platform/">Article: data intelligence platform</a>
+    </footer>
+
+    <script>
+      import '../../slides/shared/deck.js';
+      import '../../slides/shared/widgets.js';
+      import '../../slides/ai-roadmap/roadmap.js';
+    </script>
+  </body>
+</html>

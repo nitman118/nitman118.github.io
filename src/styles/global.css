@@ -592,6 +592,7 @@ section h2 {
   font-size: 0.85rem;
   font-weight: 500;
   border: none;
+  vertical-align: middle;
   transition: background 0.15s ease;
 }
 

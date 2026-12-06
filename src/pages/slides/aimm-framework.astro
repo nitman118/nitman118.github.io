@@ -12,6 +12,8 @@ const description =
 const canonical = new URL('/slides/aimm-framework/', Astro.site);
 const ogImage = new URL('/assets/images/og/aimm-framework.png', Astro.site);
 const DOI = 'https://doi.org/10.5281/zenodo.24160166';
+const EU_URL =
+  'https://transition-pathways.europa.eu/adv-man/best-practices/aimm-framework-manufacturing-intelligence-systems-engineering-approach-human';
 const qr = qrRaw
   .replace(/<\?xml[^>]*\?>/, '')
   .replace(/width="[^"]*"\s+height="[^"]*"/, 'width="100%" height="100%"');
@@ -634,7 +636,9 @@ const contributors = [
         <h2>Read it, and tell us what you think</h2>
         <p>
           The full whitepaper is available on Zenodo:
-          <a href={DOI} target="_blank" rel="noopener">doi.org/10.5281/zenodo.24160166</a>. My
+          <a href={DOI} target="_blank" rel="noopener">doi.org/10.5281/zenodo.24160166</a>. It is
+          also published as a best practice on the European Commission's
+          <a href={EU_URL} target="_blank" rel="noopener">Transition Pathways platform for advanced manufacturing</a>. My
           thanks to my co-authors and to every contributor for the discussions that shaped it. If
           you're working on agents in manufacturing, I'd like to hear where you see the
           constraints — you can find me on
@@ -652,6 +656,7 @@ const contributors = [
     <footer class="site-foot">
       <a href="/">nitishsingh.com</a>
       <a href={DOI} target="_blank" rel="noopener">AIMM whitepaper (Zenodo)</a>
+      <a href={EU_URL} target="_blank" rel="noopener">AIMM on EU Transition Pathways</a>
       <a href="/slides/uns/">Article: the Unified Namespace</a>
       <a href="/slides/data-platform/">Article: data intelligence platform</a>
     </footer>

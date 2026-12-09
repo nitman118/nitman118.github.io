@@ -3,8 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Nitish Singh — Data Scientist & Asst. Professor"
-  description="Data Scientist at KMWE and part-time Assistant Professor at Eindhoven University of Technology. Researching and building simulation, digital twins, and AI for manufacturing."
+  title="Nitish Singh | Data Scientist, Data & AI for Manufacturing · Eindhoven"
+  description="Nitish Singh is a Data Scientist in Eindhoven who builds data platforms, AI agents and Power BI dashboards for manufacturing, connecting ERP, MES and shopfloor data. PhD, TU/e."
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
@@ -18,35 +18,59 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       { '@type': 'CollegeOrUniversity', name: 'Eindhoven University of Technology' },
     ],
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Eindhoven University of Technology' },
+    address: { '@type': 'PostalAddress', addressLocality: 'Eindhoven', addressCountry: 'NL' },
     sameAs: [
       'https://www.linkedin.com/in/nitish-singh/',
       'https://github.com/nitman118',
     ],
-    description: 'Researcher and practitioner at the intersection of simulation, digital twins, and AI for manufacturing.',
+    knowsAbout: [
+      'Data engineering',
+      'Data integration',
+      'AI agents',
+      'Agentic AI',
+      'Power BI',
+      'SQL',
+      'Python',
+      'Unified Namespace',
+      'Industry 4.0',
+      'Digital twins',
+      'Simulation',
+      'Machine learning',
+      'Reinforcement learning',
+    ],
+    description: 'Data Scientist who builds data platforms, AI agents and dashboards that turn manufacturing data into better decisions.',
   })} />
   <!-- HERO -->
   <section class="hero">
     <div class="container">
       <div class="row align-items-center g-5">
         <div class="col-lg-7 order-lg-1 order-2">
-          <div class="eyebrow">Data Scientist · Assistant Professor</div>
-          <h1>Hi, I'm Nitish.<br />I build simulations, digital twins, and AI for manufacturing.</h1>
+          <div class="eyebrow">Data Scientist · Data &amp; AI for Manufacturing</div>
+          <h1>Hi, I'm Nitish.<br />I help manufacturers turn their data into better decisions.</h1>
           <p class="lead">
-            Data Scientist at KMWE and part-time Assistant Professor at Eindhoven University of
-            Technology. I work at the intersection of operations research, simulation, and machine
-            learning — turning shopfloor data into decisions.
+            As a Data Scientist at KMWE, I connect data from ERP, MES and the shopfloor and turn it
+            into data platforms, AI agents and Power BI dashboards that production teams use every
+            day. I'm also a part-time Assistant Professor at Eindhoven University of Technology,
+            researching how AI can make factories smarter.
           </p>
+          <div class="tag-list mb-4">
+            <span class="tag">Data platforms</span>
+            <span class="tag">Data integration</span>
+            <span class="tag">AI agents</span>
+            <span class="tag">Power BI</span>
+            <span class="tag">Industry 4.0</span>
+          </div>
           <div class="hero-actions">
             <a href="/about" class="btn-primary-clean">
               <i class="fa-solid fa-user"></i> About me
             </a>
-            <a href="/publications" class="btn-secondary-clean">
-              <i class="fa-solid fa-book-open"></i> Publications
+            <a href="/projects" class="btn-secondary-clean">
+              <i class="fa-solid fa-diagram-project"></i> Projects
             </a>
           </div>
         </div>
         <div class="col-lg-5 order-lg-2 order-1 text-center">
-          <img src="/assets/images/me-prof-sq.jpeg" class="profile" alt="Nitish Singh" />
+          <img src="/assets/images/me-prof-sq.jpeg" class="profile" alt="Nitish Singh, Data Scientist" />
         </div>
       </div>
     </div>
@@ -61,19 +85,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <div>
           <div class="section-eyebrow">About</div>
-          <h2>Bridging research and the shopfloor</h2>
+          <h2>From factory data to decisions</h2>
           <p>
-            I recently completed my PhD in Industrial Engineering at TU/e, where I worked on
-            dispatching and scheduling algorithms for autonomous fleets in high-mix, low-volume
-            manufacturing.
+            I have spent over ten years working with data in industry and research: from automating
+            SAP data flows at Schneider Electric, to building digital twins and simulation models
+            for KMWE's move to Brainport Industries Campus, to a PhD at TU/e on AI-based scheduling
+            for autonomous vehicles in manufacturing.
           </p>
           <p>
-            Today I split my time between two roles: as a Data Scientist at KMWE I build digital
-            platforms, AI agents, and analytics tooling for daily production; as a part-time
-            Assistant Professor in the OPAC group at TU/e and a member of the AIMM research
-            consortium at EAISI, I research intelligent and interoperable shopfloors — Unified Namespace architectures and agentic AI for adaptive
-            production.
+            Today I build the data and AI layer for production at KMWE: integrating ERP, MES and
+            shopfloor systems, developing AI agents, and delivering dashboards that help teams act
+            faster. At TU/e's AIMM group (EAISI) I research intelligent, interoperable shopfloors,
+            using Unified Namespace architectures and agentic AI for adaptive production.
           </p>
+          <a href="/about" class="btn-secondary-clean mt-2">
+            <i class="fa-solid fa-arrow-right"></i> Experience, education &amp; skills
+          </a>
         </div>
       </div>
     </div>
@@ -120,9 +147,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="container">
       <div class="row g-4">
         <div class="col-lg-6">
-          <div class="section-eyebrow">Research interests</div>
+          <div class="section-eyebrow">Focus areas</div>
           <h2>What I work on</h2>
           <div class="tag-list mb-3">
+            <span class="tag">Data integration (ERP · MES · shopfloor)</span>
+            <span class="tag">Data platforms</span>
+            <span class="tag">AI agents</span>
+            <span class="tag">Dashboards &amp; analytics</span>
             <span class="tag">Simulation modelling</span>
             <span class="tag">Digital twins</span>
             <span class="tag">Deep reinforcement learning</span>

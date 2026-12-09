@@ -3,8 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="About — Nitish Singh"
-  description="Experience, education, and skills of Nitish Singh — Data Scientist at KMWE and part-time Assistant Professor at TU/e."
+  title="About Nitish Singh | Data Scientist: Experience, Education & Skills"
+  description="Experience, education and skills of Nitish Singh: Data Scientist at KMWE building data platforms, AI agents and Power BI dashboards, PhD and part-time Assistant Professor at TU/e."
 >
   <main class="container" style="padding-top: 2.5rem;">
     <div class="row g-4">
@@ -24,30 +24,48 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
 
           <hr />
-          <h3>Research interests</h3>
+          <h3>Data &amp; AI engineering</h3>
+          <div class="tag-list">
+            <span class="tag">Data integration (ERP · MES · shopfloor)</span>
+            <span class="tag">Data platforms</span>
+            <span class="tag">AI agents &amp; agentic AI</span>
+            <span class="tag">Unified Namespace</span>
+            <span class="tag">Dashboards &amp; analytics</span>
+            <span class="tag">Process mining</span>
+          </div>
+
+          <hr />
+          <h3>Modelling &amp; optimisation</h3>
           <div class="tag-list">
             <span class="tag">Simulation modelling</span>
             <span class="tag">Digital twins</span>
             <span class="tag">Deep reinforcement learning</span>
             <span class="tag">Quantitative methods</span>
-            <span class="tag">Process mining</span>
-            <span class="tag">Unified Namespace</span>
-            <span class="tag">Agentic AI</span>
           </div>
 
           <hr />
           <h3>Tools</h3>
           <div class="tag-list">
             <span class="tag tag-muted">Python</span>
+            <span class="tag tag-muted">SQL</span>
+            <span class="tag tag-muted">Power BI</span>
             <span class="tag tag-muted">PyTorch</span>
             <span class="tag tag-muted">AnyLogic</span>
             <span class="tag tag-muted">SimPy</span>
             <span class="tag tag-muted">Plant Simulation</span>
             <span class="tag tag-muted">Gurobi</span>
-            <span class="tag tag-muted">SQL</span>
             <span class="tag tag-muted">Java</span>
             <span class="tag tag-muted">React</span>
-            <span class="tag tag-muted">Power BI</span>
+            <span class="tag tag-muted">MS Office</span>
+          </div>
+
+          <hr />
+          <h3>Strengths</h3>
+          <div class="tag-list">
+            <span class="tag tag-muted">Problem-solver</span>
+            <span class="tag tag-muted">Analytical</span>
+            <span class="tag tag-muted">Communicator</span>
+            <span class="tag tag-muted">Hard-working</span>
           </div>
 
           <hr />
@@ -75,6 +93,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <!-- RIGHT: experience + education -->
       <div class="col-lg-8">
+        <!-- Summary -->
+        <div class="timeline-card">
+          <h2><i class="fa-solid fa-user"></i> Profile</h2>
+          <p>
+            Data Scientist with 10+ years of experience across industry and research, focused on
+            data and AI for manufacturing. At KMWE I design digital platforms, AI agents and Power BI
+            dashboards for production, integrating data across ERP, MES and shopfloor systems. I hold
+            a PhD in Industrial Engineering and an M.Sc. (Cum Laude) from Eindhoven University of
+            Technology, where I am now a part-time Assistant Professor researching interoperable
+            shopfloors with Unified Namespace architectures and agentic AI.
+          </p>
+          <p class="mb-0">
+            My background spans simulation, digital twins, optimisation and deep reinforcement
+            learning, with a Best Paper Award (2025) from the European Journal of Operational
+            Research. I am growing my work towards data engineering and AI engineering: building
+            reliable data foundations and AI systems that production teams can depend on.
+          </p>
+        </div>
+
         <!-- Experience -->
         <div class="timeline-card">
           <h2><i class="fa-solid fa-suitcase"></i> Experience</h2>
@@ -232,6 +269,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               </div>
             </li>
           </ul>
+        </div>
+
+        <!-- Teaching -->
+        <div class="timeline-card">
+          <h2><i class="fa-solid fa-chalkboard-user"></i> Teaching &amp; courses</h2>
+          <ul class="award-list">
+            <li>
+              <i class="fa-solid fa-paper-plane"></i>
+              <div>
+                <strong>
+                  Co-creator ·
+                  <a href="https://www.udemy.com/course/learn-simpy-from-scratch/" target="_blank" rel="noopener">Learn SimPy: Build Python Simulations</a>
+                </strong>
+                <span>Udemy course on building discrete-event simulations in Python</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Selected publications -->
+        <div class="timeline-card">
+          <h2><i class="fa-solid fa-book-open"></i> Selected publications</h2>
+          <ul class="award-list">
+            <li>
+              <i class="fa-solid fa-file-lines"></i>
+              <div>
+                <strong>A Digital Platform for Heterogeneous Fleet Management in Manufacturing Intralogistics</strong>
+                <span>Handbook on Digital Business Ecosystems in Manufacturing, 2024</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-file-lines"></i>
+              <div>
+                <strong>Dispatching AGVs with Battery Constraints using Deep Reinforcement Learning</strong>
+                <span>Computers &amp; Industrial Engineering, 2024</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-file-lines"></i>
+              <div>
+                <strong>A Matheuristic for AGV Scheduling with Battery Constraints</strong>
+                <span>European Journal of Operational Research, 2022 · Best Paper Award 2025</span>
+              </div>
+            </li>
+          </ul>
+          <a href="/publications" class="btn-secondary-clean mt-2">
+            <i class="fa-solid fa-arrow-right"></i> All publications
+          </a>
         </div>
       </div>
     </div>

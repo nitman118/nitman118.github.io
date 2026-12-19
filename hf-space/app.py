@@ -1,68 +1,40 @@
-"""Maintenance Note Classifier: the Hugging Face Space backend.
+"""Factory Investigator Agent: the Hugging Face Space backend.
 
-Flow of one request:
-  browser on nitishsingh.com  --POST /classify-->  this FastAPI app
-  this app  --runs-->  zero-shot model (loaded once, kept in memory)
-  this app  --JSON scores-->  browser, which draws the bars
+  browser on nitishsingh.com --POST /investigate--> this FastAPI app
+  this app runs the agent loop (agent.py), which calls tools (tools.py)
+  every step streams back to the browser as a Server-Sent Event
 """
 
+import json
 import os
 import time
-from contextlib import asynccontextmanager
+from collections import defaultdict, deque
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-MODEL_ID = os.getenv("MODEL_ID", "facebook/bart-large-mnli")
-MAX_NOTE_CHARS = 1000
-MAX_LABELS = 10
-
-DEFAULT_LABELS = [
-    "mechanical wear",
-    "electrical fault",
-    "hydraulic or pneumatic leak",
-    "lubrication problem",
-    "sensor fault",
-    "software or control error",
-    "operator or setup error",
-]
-
-# The sentence the model checks for every label. Wording matters: it frames
-# the task for a model that was trained on general "does A imply B" pairs.
-HYPOTHESIS_TEMPLATE = "This maintenance note describes a {}."
+import agent
+import factory_data
+from tools import get_dataset_overview
 
 # Only these websites may call the API from a browser (CORS).
-# Anyone can still call it with curl: CORS protects browsers, not servers.
+# CORS protects browsers, not the server: curl can still call it, hence the limits below.
 ALLOWED_ORIGINS = [
     o.strip()
     for o in os.getenv(
         "ALLOWED_ORIGINS",
-        "https://nitishsingh.com,https://www.nitishsingh.com,"
-        "https://nitman118.github.io,http://localhost:4321",
+        "https://nitishsingh.com,https://www.nitishsingh.com,https://nitman118.github.io,http://localhost:4321",
     ).split(",")
     if o.strip()
 ]
 
-classifier = None  # filled in at startup
+# Cost guardrails for the paid language model. Replay mode is free and unlimited.
+PER_VISITOR_LIMIT = int(os.getenv("PER_VISITOR_LIMIT", "5"))  # LLM runs per visitor per hour
+DAILY_LLM_LIMIT = int(os.getenv("DAILY_LLM_LIMIT", "100"))  # LLM runs per day for everyone
 
-
-def load_classifier():
-    from transformers import pipeline
-
-    return pipeline("zero-shot-classification", model=MODEL_ID, device=-1)
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Load the model once when the server starts, not on every request.
-    global classifier
-    if classifier is None:
-        classifier = load_classifier()
-    yield
-
-
-app = FastAPI(title="Maintenance Note Classifier", lifespan=lifespan)
+app = FastAPI(title="Factory Investigator Agent")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -70,62 +42,59 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-
-class ClassifyRequest(BaseModel):
-    note: str = Field(..., min_length=3, max_length=MAX_NOTE_CHARS)
-    labels: list[str] | None = None
-    multi_label: bool = True
+_visitor_runs: dict[str, deque] = defaultdict(deque)
+_daily = {"day": time.strftime("%Y-%m-%d"), "runs": 0}
 
 
-class LabelScore(BaseModel):
-    label: str
-    score: float
+def _llm_allowed(visitor: str) -> tuple[bool, str]:
+    if not agent.llm_configured():
+        return False, "No language model is configured on the server, so this is the scripted replay."
+    today = time.strftime("%Y-%m-%d")
+    if _daily["day"] != today:
+        _daily.update(day=today, runs=0)
+    runs = _visitor_runs[visitor]
+    while runs and runs[0] < time.time() - 3600:
+        runs.popleft()
+    if len(runs) >= PER_VISITOR_LIMIT:
+        return False, f"You've used the live model {PER_VISITOR_LIMIT} times this hour, so this is the scripted replay."
+    if _daily["runs"] >= DAILY_LLM_LIMIT:
+        return False, "Today's budget for the live model is used up, so this is the scripted replay."
+    runs.append(time.time())
+    _daily["runs"] += 1
+    return True, ""
 
 
-class ClassifyResponse(BaseModel):
-    note: str
-    top: str
-    scores: list[LabelScore]
-    model: str
-    elapsed_ms: int
+class Question(BaseModel):
+    question: str = Field(..., min_length=5, max_length=500)
+    mode: str = Field("auto", pattern="^(auto|replay)$")
 
 
 @app.get("/")
 def health():
     return {
         "status": "ok",
-        "model": MODEL_ID,
-        "default_labels": DEFAULT_LABELS,
-        "allowed_origins": ALLOWED_ORIGINS,
+        "llm_configured": agent.llm_configured(),
+        "model": agent.llm_model() if agent.llm_configured() else None,
+        "data_range": [str(factory_data.START.date()), str(factory_data.TODAY.date())],
     }
 
 
-@app.post("/classify", response_model=ClassifyResponse)
-def classify(req: ClassifyRequest):
-    labels = [l.strip() for l in (req.labels or DEFAULT_LABELS) if l.strip()]
-    labels = list(dict.fromkeys(labels))  # drop duplicates, keep order
-    if not 2 <= len(labels) <= MAX_LABELS:
-        raise HTTPException(422, f"Give between 2 and {MAX_LABELS} labels.")
+@app.get("/dataset")
+def dataset():
+    return get_dataset_overview()["result"]
 
-    started = time.perf_counter()
-    out = classifier(
-        req.note.strip(),
-        candidate_labels=labels,
-        hypothesis_template=HYPOTHESIS_TEMPLATE,
-        # multi_label=True scores each label on its own (a note can be both
-        # "lubrication problem" and "mechanical wear"); False makes them sum to 1.
-        multi_label=req.multi_label,
-    )
-    elapsed_ms = int((time.perf_counter() - started) * 1000)
 
-    scores = [
-        LabelScore(label=l, score=round(float(s), 4))
-        for l, s in zip(out["labels"], out["scores"])
-    ]
-    return ClassifyResponse(
-        note=req.note.strip(),
-        top=scores[0].label,
-        scores=scores,
-        model=MODEL_ID,
-        elapsed_ms=elapsed_ms,
-    )
+@app.post("/investigate")
+def investigate(q: Question, request: Request):
+    visitor = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+    use_llm, notice = (False, "") if q.mode == "replay" else _llm_allowed(visitor)
+
+    def stream():
+        if notice:
+            yield f"data: {json.dumps({'type': 'notice', 'text': notice})}\n\n"
+        for event in agent.run_agent(q.question.strip(), use_llm=use_llm):
+            yield f"data: {json.dumps(event, default=str)}\n\n"
+        yield "data: {\"type\": \"done\"}\n\n"
+
+    # Server-Sent Events: one "data: {...}" line per step, sent as soon as it happens.
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

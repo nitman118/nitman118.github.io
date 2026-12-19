@@ -25,9 +25,12 @@ jobs:
           # A write token from https://huggingface.co/settings/tokens,
           # saved as a repository secret. It never reaches the website.
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          # Optional: the key the agent uses to call the language model.
+          # It is copied into the Space's own secrets, never into the website.
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           # "<hf-username>/<space-name>"; set it as a repository variable
           # if your Hugging Face username is not nitman118.
-          SPACE_ID: ${{ vars.HF_SPACE_ID || 'nitman118/maintenance-note-classifier' }}
+          SPACE_ID: ${{ vars.HF_SPACE_ID || 'nitman118/factory-investigator-agent' }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::Add an HF_TOKEN repository secret first (Settings > Secrets and variables > Actions)."
@@ -46,8 +49,13 @@ jobs:
               repo_id=space,
               repo_type="space",
               folder_path="hf-space",
-              ignore_patterns=["test_app.py", "__pycache__/*"],
+              ignore_patterns=["test_app.py", "__pycache__/*", ".gitignore"],
               commit_message=f"Sync from GitHub {os.environ.get('GITHUB_SHA', '')[:7]}",
           )
+          if os.environ.get("LLM_API_KEY"):
+              api.add_space_secret(space, "LLM_API_KEY", os.environ["LLM_API_KEY"])
+              print("Set the LLM_API_KEY secret on the Space.")
+          else:
+              print("No LLM_API_KEY secret: the Space will run in scripted replay mode.")
           print(f"Pushed to https://huggingface.co/spaces/{space}")
           PY

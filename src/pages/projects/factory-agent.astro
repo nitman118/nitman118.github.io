@@ -1,0 +1,617 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// The backend. A Docker Space called <owner>/<space-name> is served at
+// https://<owner>-<space-name>.hf.space. Change this if the Space moves.
+const SPACE_URL = 'https://nitman118-factory-investigator-agent.hf.space';
+
+const EXAMPLES = [
+  "Why did Line 2's OEE drop in the last two weeks?",
+  'Which line loses the most time to changeovers, and is it one shift?',
+  'Was anything unusual on Line 1 in November?',
+  'Compare the three lines on OEE this month. Which one should I worry about?',
+];
+---
+
+<BaseLayout
+  title="Factory Investigator Agent — Nitish Singh"
+  description="A live agentic AI demo: ask a question about a factory and watch an AI agent investigate it with data science tools (OEE, t-tests, anomaly detection, correlation, SQL). Static site on GitHub Pages, agent on Hugging Face Spaces."
+>
+  <main class="container fa" style="padding-top: 2.5rem;">
+    <div class="page-header" style="padding: 1rem 0 1.5rem;">
+      <div class="page-eyebrow">Live demo · Agentic AI + data science</div>
+      <h1>Factory Investigator Agent</h1>
+      <p class="page-lead">
+        Ask a question about a packaging plant in plain English. An AI agent plans an
+        investigation, picks data science tools to run, reads the results, and decides what to
+        check next, the way an engineer would. You can watch every step as it happens.
+      </p>
+    </div>
+
+    <!-- ===== The demo ===== -->
+    <section class="fa-card" aria-labelledby="ask">
+      <h2 id="ask">Ask the agent</h2>
+      <label for="question" class="fa-label">Your question</label>
+      <textarea id="question" rows="2" maxlength="500">{EXAMPLES[0]}</textarea>
+      <div class="fa-examples" aria-label="Example questions">
+        {EXAMPLES.map((ex) => (
+          <button type="button" class="fa-chip" data-example={ex}>{ex}</button>
+        ))}
+      </div>
+      <fieldset class="fa-mode">
+        <legend>Who drives the investigation</legend>
+        <label><input type="radio" name="mode" value="auto" checked /> Live AI model <span>decides every step itself</span></label>
+        <label><input type="radio" name="mode" value="replay" /> Scripted replay <span>a fixed plan with the same tools, free, no AI model</span></label>
+      </fieldset>
+      <div class="fa-row">
+        <button id="run" type="button" class="btn-primary-clean">Investigate</button>
+        <span id="status" class="fa-status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="trace-wrap" class="fa-trace-wrap" hidden aria-labelledby="trace-title">
+      <h2 id="trace-title">The agent's investigation</h2>
+      <p id="trace-meta" class="fa-meta"></p>
+      <ol id="trace" class="fa-trace"></ol>
+      <div id="answer" class="fa-answer" hidden></div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="fa-explain" aria-labelledby="how">
+      <div class="section-eyebrow">Under the hood</div>
+      <h2 id="how">How an agent investigates</h2>
+
+      <svg class="fa-diagram" viewBox="0 0 760 210" role="img" aria-label="The browser sends the question to the agent on Hugging Face. The agent loops between the language model and the data science tools, which read the factory data, and streams each step back.">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8z" fill="#64748b" /></marker>
+        </defs>
+        <rect x="10" y="80" width="150" height="50" rx="10" class="d-box" />
+        <text x="85" y="103" class="d-t">Your browser</text>
+        <text x="85" y="120" class="d-s">GitHub Pages</text>
+        <line x1="165" y1="96" x2="245" y2="96" class="d-l" marker-end="url(#ah)" />
+        <text x="205" y="88" class="d-s">question</text>
+        <line x1="245" y1="116" x2="165" y2="116" class="d-l" marker-end="url(#ah)" />
+        <text x="205" y="133" class="d-s">steps, live</text>
+        <rect x="250" y="60" width="200" height="90" rx="10" class="d-box d-hf" />
+        <text x="350" y="92" class="d-t">Agent loop</text>
+        <text x="350" y="110" class="d-s">Hugging Face Space</text>
+        <text x="350" y="126" class="d-s">FastAPI + Python</text>
+        <line x1="455" y1="80" x2="545" y2="45" class="d-l" marker-end="url(#ah)" />
+        <line x1="545" y1="60" x2="460" y2="92" class="d-l" marker-end="url(#ah)" />
+        <rect x="550" y="15" width="200" height="50" rx="10" class="d-box d-llm" />
+        <text x="650" y="38" class="d-t">Language model</text>
+        <text x="650" y="54" class="d-s">"call this tool next"</text>
+        <line x1="455" y1="128" x2="545" y2="160" class="d-l" marker-end="url(#ah)" />
+        <line x1="545" y1="175" x2="458" y2="142" class="d-l" marker-end="url(#ah)" />
+        <rect x="550" y="140" width="200" height="50" rx="10" class="d-box d-tool" />
+        <text x="650" y="162" class="d-t">Data science tools</text>
+        <text x="650" y="178" class="d-s">pandas, SciPy, scikit-learn, SQL</text>
+      </svg>
+
+      <ol class="fa-steps">
+        <li>
+          <h3>1. A static page sends your question</h3>
+          <p>
+            This page is plain files on GitHub Pages, which can't run Python or AI. When you click
+            Investigate, JavaScript sends your question to the backend at
+            <code>{SPACE_URL}/investigate</code>. The backend may only be called from this site
+            (that browser check is called CORS).
+          </p>
+        </li>
+        <li>
+          <h3>2. The agent loop: think, act, observe, repeat</h3>
+          <p>
+            A chatbot answers in one go. An agent works in a loop. The backend sends the language
+            model your question plus a list of tools it may use. The model replies with a short
+            plan and a <em>tool call</em>, like <code>oee_trend(line="Line 2")</code>. The backend runs
+            that tool, sends the result back, and the model decides the next step. This repeats until
+            the model has enough evidence to write an answer. This pattern is often called ReAct
+            (reason + act).
+          </p>
+        </li>
+        <li>
+          <h3>3. Tools are where the data science happens</h3>
+          <p>
+            The model never does the math itself, because language models are bad at arithmetic and
+            can make numbers up. Instead each tool is a tested Python function: OEE and its three
+            parts, a <strong>Welch t-test</strong> to tell a real change from noise, a downtime
+            <strong>Pareto</strong>, an <strong>Isolation Forest</strong> to spot unusual sensor
+            hours plus a trend test for slow drift, <strong>Spearman correlation</strong>, a search
+            of technician notes, and read-only <strong>SQL</strong> with DuckDB. Each tool is described
+            to the model with a JSON schema: its name, what it does, and its arguments. That's
+            <em>function calling</em>.
+          </p>
+        </li>
+        <li>
+          <h3>4. Steps stream back as they happen</h3>
+          <p>
+            An investigation takes several model calls, so waiting for the whole thing would feel
+            broken. The backend sends each step the moment it's done, as
+            <em>Server-Sent Events</em>: one line of JSON per step over an open connection. The page
+            draws each one, including the charts from the tool results.
+          </p>
+        </li>
+        <li>
+          <h3>5. The data hides problems to find</h3>
+          <p>
+            The factory is synthetic: three packaging lines, 61 days, three shifts a day, with
+            production counts, every downtime event, hourly vibration and temperature readings, and
+            maintenance notes. A few real-world problems are hidden in it. A good investigation finds
+            them from the numbers, then confirms them in the technicians' notes.
+          </p>
+        </li>
+      </ol>
+
+      <div class="fa-notes">
+        <div>
+          <h3>Guardrails for a public agent</h3>
+          <p>
+            The agent can only call the tools I wrote: it can't run its own code. SQL runs in DuckDB
+            with file and network access switched off, one SELECT at a time. Each question is
+            capped at 10 tool calls, and each visitor at 5 live runs an hour, with a daily budget
+            for the whole site.
+          </p>
+        </div>
+        <div>
+          <h3>Secrets and cost</h3>
+          <p>
+            Calling the language model needs an API key, and anything in a web page can be read by
+            anyone. So the key is a secret stored on the Hugging Face Space, never in this page.
+            One question uses a few thousand tokens, about a cent or less with a small open model. When the budget is used up, or no key is set,
+            the backend switches to the scripted replay.
+          </p>
+        </div>
+        <div>
+          <h3>Scripted replay vs live model</h3>
+          <p>
+            The replay runs a fixed investigation plan through the same tools and the same data, so
+            all its numbers are real. What it lacks is judgement: it can't adapt to an unusual
+            question. With the live model, the plan is chosen by the AI at every step.
+          </p>
+        </div>
+        <div>
+          <h3>What I'd add for production</h3>
+          <p>
+            Connect the tools to the real MES, CMMS and historian instead of synthetic data; log
+            every investigation and let engineers rate it; and add an evaluation set of past
+            incidents with known root causes, to test the agent before each change.
+          </p>
+        </div>
+      </div>
+
+      <p class="fa-source">
+        Source: <a href="https://github.com/nitman118/nitman118.github.io/tree/main/hf-space">the agent backend</a>
+        and <a href="https://github.com/nitman118/nitman118.github.io/blob/main/src/pages/projects/factory-agent.astro">this page</a>
+        on GitHub.
+      </p>
+    </section>
+  </main>
+
+  <script define:vars={{ SPACE_URL }}>
+    const $ = (id) => document.getElementById(id);
+    const qEl = $('question');
+    const runBtn = $('run');
+    const statusEl = $('status');
+    const traceWrap = $('trace-wrap');
+    const traceEl = $('trace');
+    const metaEl = $('trace-meta');
+    const answerEl = $('answer');
+    const SVGNS = 'http://www.w3.org/2000/svg';
+
+    document.querySelectorAll('.fa-chip').forEach((chip) =>
+      chip.addEventListener('click', () => {
+        qEl.value = chip.dataset.example;
+        qEl.focus();
+      }),
+    );
+
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    const svg = (tag, attrs = {}) => {
+      const n = document.createElementNS(SVGNS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    };
+    const fmt = (v) => (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : +v.toFixed(2)) : v);
+
+    // ---------- tiny, safe Markdown for the final answer ----------
+    function renderMarkdown(text, target) {
+      target.innerHTML = '';
+      let list = null;
+      const inline = (line, parent) => {
+        line.split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
+          if (part.startsWith('**') && part.endsWith('**')) parent.appendChild(el('strong', null, part.slice(2, -2)));
+          else if (part) parent.appendChild(document.createTextNode(part));
+        });
+      };
+      text.split('\n').forEach((raw) => {
+        const line = raw.trim();
+        if (/^[-*] /.test(line)) {
+          if (!list) list = target.appendChild(el('ul'));
+          inline(line.slice(2), list.appendChild(el('li')));
+          return;
+        }
+        list = null;
+        if (!line) return;
+        const h = line.match(/^#{1,4}\s+(.*)$/) || line.match(/^\*\*([^*]+)\*\*:?$/);
+        if (h) target.appendChild(el('h3', null, h[1]));
+        else inline(line, target.appendChild(el('p')));
+      });
+    }
+
+    // ---------- charts: line (with anomaly markers), bar, scatter ----------
+    function renderChart(spec) {
+      const W = 640, H = 190, L = 48, R = 16, T = 12, B = 34;
+      const wrap = el('figure', 'fa-chart');
+      wrap.appendChild(el('figcaption', null, spec.title));
+      const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': spec.title });
+      const tip = el('div', 'fa-tip');
+      tip.hidden = true;
+      wrap.append(s, tip);
+      const unit = spec.unit || '';
+
+      let xs, ys;
+      if (spec.type === 'scatter') {
+        xs = spec.points.map((p) => p[0]);
+        ys = spec.points.map((p) => p[1]);
+      } else {
+        ys = spec.series[0].values;
+      }
+      let lo = Math.min(...ys), hi = Math.max(...ys);
+      if (spec.type === 'bar') {
+        lo = Math.min(0, lo);
+        hi = Math.max(0, hi);
+      }
+      if (hi === lo) hi = lo + 1;
+      const pad = (hi - lo) * 0.08;
+      if (spec.type !== 'bar') lo -= pad;
+      hi += pad;
+      const y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+
+      // gridlines and y labels
+      const dec = hi - lo >= 10 ? 0 : hi - lo >= 1 ? 1 : 2;
+      for (let i = 0; i <= 3; i++) {
+        const v = lo + ((hi - lo) * i) / 3;
+        s.appendChild(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'c-grid' }));
+        const t = svg('text', { x: L - 6, y: y(v) + 4, class: 'c-axis', 'text-anchor': 'end' });
+        t.textContent = v.toFixed(dec);
+        s.appendChild(t);
+      }
+      const xLabel = (x, text, anchor = 'middle') => {
+        const t = svg('text', { x, y: H - 12, class: 'c-axis', 'text-anchor': anchor });
+        t.textContent = text;
+        s.appendChild(t);
+      };
+      const showTip = (px, py, lines) => {
+        tip.innerHTML = '';
+        lines.forEach((l, i) => tip.appendChild(el(i === 0 ? 'strong' : 'div', null, l)));
+        tip.hidden = false;
+        const box = s.getBoundingClientRect();
+        const k = box.width / W;
+        tip.style.left = `${Math.min(px * k, box.width - 180)}px`;
+        tip.style.top = `${py * k + 28}px`;
+      };
+      const hideTip = () => (tip.hidden = true);
+      s.addEventListener('pointerleave', hideTip);
+
+      if (spec.type === 'bar') {
+        const n = ys.length, band = (W - L - R) / n, bw = Math.min(56, band - 2);
+        ys.forEach((v, i) => {
+          const x = L + i * band + (band - bw) / 2;
+          const r = svg('rect', { x, y: y(Math.max(v, 0)), width: bw, height: Math.max(1, Math.abs(y(v) - y(0))), rx: 4, class: 'c-bar', tabindex: 0 });
+          const on = () => showTip(x, y(v), [spec.x[i], `${fmt(v)}${unit}`]);
+          r.addEventListener('pointermove', on);
+          r.addEventListener('focus', on);
+          r.addEventListener('blur', hideTip);
+          s.appendChild(r);
+          const label = String(spec.x[i]);
+          xLabel(x + bw / 2, n > 5 && label.length > 10 ? label.slice(0, 9) + '…' : label);
+        });
+      } else if (spec.type === 'line') {
+        const n = ys.length;
+        const x = (i) => L + ((W - L - R) * i) / Math.max(1, n - 1);
+        const d = ys.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+        s.appendChild(svg('path', { d, class: 'c-line' }));
+        const markers = (spec.markers || []).map((m) => ({ ...m, i: spec.x.indexOf(m.x) })).filter((m) => m.i >= 0);
+        markers.forEach((m) => s.appendChild(svg('circle', { cx: x(m.i), cy: y(ys[m.i]), r: 5, class: 'c-mark' })));
+        if (markers.length) {
+          const key = el('p', 'fa-key');
+          key.append(el('span', 'fa-dot'), document.createTextNode(` Anomaly flagged by the Isolation Forest (${markers.length})`));
+          wrap.appendChild(key);
+        }
+        [0, Math.floor((n - 1) / 2), n - 1].forEach((i, k) => xLabel(x(i), spec.x[i], ['start', 'middle', 'end'][k]));
+        const cross = svg('line', { y1: T, y2: H - B, class: 'c-cross', visibility: 'hidden' });
+        const dot = svg('circle', { r: 4, class: 'c-hover', visibility: 'hidden' });
+        s.append(cross, dot);
+        const hit = svg('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+        hit.addEventListener('pointermove', (ev) => {
+          const box = s.getBoundingClientRect();
+          const px = ((ev.clientX - box.left) / box.width) * W;
+          const i = Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1))));
+          cross.setAttribute('x1', x(i));
+          cross.setAttribute('x2', x(i));
+          dot.setAttribute('cx', x(i));
+          dot.setAttribute('cy', y(ys[i]));
+          cross.setAttribute('visibility', 'visible');
+          dot.setAttribute('visibility', 'visible');
+          const lines = [spec.x[i], `${spec.series[0].name}: ${fmt(ys[i])}${unit}`];
+          markers.filter((m) => m.i === i).forEach((m) => lines.push(m.label));
+          showTip(x(i), y(ys[i]), lines);
+        });
+        hit.addEventListener('pointerleave', () => {
+          cross.setAttribute('visibility', 'hidden');
+          dot.setAttribute('visibility', 'hidden');
+          hideTip();
+        });
+        s.appendChild(hit);
+      } else {
+        let xlo = Math.min(...xs), xhi = Math.max(...xs);
+        const xp = (xhi - xlo || 1) * 0.06;
+        xlo -= xp;
+        xhi += xp;
+        const x = (v) => L + ((W - L - R) * (v - xlo)) / (xhi - xlo);
+        spec.points.forEach(([a, b]) => {
+          const c = svg('circle', { cx: x(a), cy: y(b), r: 4, class: 'c-dot' });
+          c.addEventListener('pointermove', () => showTip(x(a), y(b), [`${spec.x_label}: ${fmt(a)}`, `${spec.y_label}: ${fmt(b)}`]));
+          s.appendChild(c);
+        });
+        xLabel(L, fmt(xlo + xp), 'start');
+        xLabel((L + W - R) / 2, spec.x_label);
+        xLabel(W - R, fmt(xhi - xp), 'end');
+      }
+      return wrap;
+    }
+
+    // ---------- the trace ----------
+    let step = null;
+    function addItem(cls, icon, title) {
+      const li = el('li', `fa-step ${cls}`);
+      li.appendChild(el('span', 'fa-icon', icon));
+      const body = el('div', 'fa-body');
+      if (title) body.appendChild(el('div', 'fa-step-title', title));
+      li.appendChild(body);
+      traceEl.appendChild(li);
+      li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return body;
+    }
+    const callText = (tool, args) =>
+      `${tool}(${Object.entries(args || {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', ')})`;
+
+    function handle(ev) {
+      switch (ev.type) {
+        case 'start':
+          metaEl.textContent = ev.mode === 'llm' ? `Live AI model: ${ev.model}. It chooses every step below.` : 'Scripted replay: a fixed plan using the real tools and data. No AI model involved.';
+          break;
+        case 'notice':
+          addItem('is-notice', 'ℹ️', null).appendChild(el('p', null, ev.text));
+          break;
+        case 'thought':
+          addItem('is-thought', '💭', null).appendChild(el('p', null, ev.text));
+          break;
+        case 'tool_call': {
+          step = addItem('is-tool', '🔧', `Step ${ev.step}: calls a tool`);
+          step.appendChild(el('code', 'fa-call', callText(ev.tool, ev.args)));
+          step.appendChild(el('p', 'fa-wait', 'Running…'));
+          break;
+        }
+        case 'tool_result':
+        case 'tool_error': {
+          const body = step || addItem('is-tool', '🔧', ev.tool);
+          body.querySelector('.fa-wait')?.remove();
+          if (ev.type === 'tool_error') {
+            body.appendChild(el('p', 'fa-err', `The tool refused: ${ev.error} The agent sees this message and can try again.`));
+            break;
+          }
+          const r = ev.result || {};
+          let headline = null;
+          if (ev.tool === 'compare_oee_parts') {
+            const o = r.rows.find((x) => x.metric === 'oee');
+            headline = `Result: OEE ${o.before_pct}% → ${o.after_pct}%, ${o.verdict} (p = ${o.welch_p_value}). Largest drop: ${r.largest_drop}.`;
+          } else if (r.verdict) {
+            headline = `Result: ${r.change > 0 ? '+' : ''}${r.change} ${r.unit}, ${r.verdict} (p = ${r.welch_t_test_p_value}).`;
+          } else if (r.reading) {
+            headline = `Result: Spearman rho = ${r.spearman_rho} (p = ${r.p_value}), ${r.reading}.`;
+          } else if (r.matches != null) {
+            headline = `Result: ${r.matches} matching work order(s).`;
+          } else if (r.trend) {
+            headline = `Result: ${r.anomaly_episodes.length} unusual episode(s); trend ${r.trend.change_per_week > 0 ? '+' : ''}${r.trend.change_per_week} per week${r.trend.drifting ? ', a significant drift' : ', no significant drift'}.`;
+          } else if (r.row_count != null) {
+            headline = `Result: ${r.row_count} row(s).`;
+          }
+          if (headline) body.appendChild(el('p', 'fa-headline', headline));
+          if (ev.chart) body.appendChild(renderChart(ev.chart));
+          if (ev.tool === 'run_sql' && r.rows?.length) {
+            const table = body.appendChild(el('div', 'fa-table')).appendChild(el('table'));
+            const cols = Object.keys(r.rows[0]);
+            const head = table.appendChild(el('thead')).appendChild(el('tr'));
+            cols.forEach((c) => head.appendChild(el('th', null, c)));
+            const tb = table.appendChild(el('tbody'));
+            r.rows.slice(0, 10).forEach((row) => {
+              const tr = tb.appendChild(el('tr'));
+              cols.forEach((c) => tr.appendChild(el('td', null, String(row[c]))));
+            });
+          }
+          if (r.work_orders?.length) {
+            const ul = body.appendChild(el('ul', 'fa-wo'));
+            r.work_orders.forEach((w) => ul.appendChild(el('li', null, `${w.date} · ${w.machine} · ${w.status}: ${w.note}`)));
+          }
+          const det = body.appendChild(el('details'));
+          det.appendChild(el('summary', null, 'What the model receives (JSON)'));
+          det.appendChild(el('pre', null, JSON.stringify(r, null, 2)));
+          step = null;
+          break;
+        }
+        case 'answer':
+          answerEl.hidden = false;
+          answerEl.innerHTML = '';
+          answerEl.appendChild(el('div', 'fa-answer-eyebrow', 'The agent’s conclusion'));
+          renderMarkdown(ev.text, answerEl.appendChild(el('div')));
+          answerEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          break;
+        case 'error':
+          addItem('is-error', '⚠️', null).appendChild(el('p', null, ev.error));
+          break;
+      }
+    }
+
+    async function investigate(body) {
+      const res = await fetch(`${SPACE_URL}/investigate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        const err = new Error(Array.isArray(data.detail) ? data.detail[0]?.msg : `The backend answered ${res.status}.`);
+        err.final = res.status === 422;
+        throw err;
+      }
+      statusEl.textContent = 'Investigating…';
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let cut;
+        while ((cut = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, cut);
+          buf = buf.slice(cut + 2);
+          if (chunk.startsWith('data: ')) handle(JSON.parse(chunk.slice(6)));
+        }
+      }
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    runBtn.addEventListener('click', async () => {
+      const question = qEl.value.trim();
+      if (question.length < 5) {
+        statusEl.textContent = 'Write a question of at least a few words first.';
+        return;
+      }
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      runBtn.disabled = true;
+      traceEl.innerHTML = '';
+      answerEl.hidden = true;
+      metaEl.textContent = '';
+      traceWrap.hidden = false;
+      statusEl.textContent = 'Connecting to the agent…';
+      // A sleeping Space answers with an error until it has woken up, so retry for about 2 minutes.
+      for (let i = 1; i <= 12; i++) {
+        try {
+          await investigate({ question, mode });
+          statusEl.textContent = '';
+          break;
+        } catch (err) {
+          if (err.final || i === 12) {
+            statusEl.textContent = err.final ? err.message : 'The agent did not answer. It may be rebuilding; try again in a few minutes.';
+            break;
+          }
+          statusEl.textContent = `The backend is waking up, this can take a minute (try ${i} of 12)…`;
+          await sleep(10000);
+        }
+      }
+      runBtn.disabled = false;
+    });
+  </script>
+</BaseLayout>
+
+<style is:global>
+  /* Global so the trace, built by JavaScript, gets styled too. Every selector starts with .fa. */
+  .fa h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+  .fa h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+  .fa-card, .fa-trace-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .fa-label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+  .fa textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.75rem; font: inherit; resize: vertical;
+  }
+  .fa textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fa-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 1rem; }
+  .fa-chip {
+    border: 1px solid var(--accent-border); background: var(--accent-bg); color: var(--accent);
+    border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.85rem; cursor: pointer; text-align: left;
+  }
+  .fa-chip:hover { border-color: var(--accent); }
+  .fa-mode { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .fa-mode legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; float: none; }
+  .fa-mode label { cursor: pointer; }
+  .fa-mode label span { color: var(--text-muted); font-size: 0.85rem; }
+  .fa-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .fa-status, .fa-meta { color: var(--text-muted); font-size: 0.95rem; }
+  .fa-trace { list-style: none; padding: 0; margin: 0; }
+  .fa-step { display: grid; grid-template-columns: 2rem 1fr; gap: 0.5rem; padding: 0.6rem 0; border-top: 1px solid var(--border-soft); }
+  .fa-step:first-child { border-top: 0; }
+  .fa-icon { font-size: 1.1rem; line-height: 1.6; }
+  .fa-body { min-width: 0; }
+  .fa-body p { margin: 0.1rem 0 0.3rem; }
+  .fa-step.is-thought p { color: var(--text-secondary); font-style: italic; }
+  .fa-step.is-notice p { color: var(--text-muted); }
+  .fa-step.is-error p, .fa-err { color: #b42318; }
+  .fa-step-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .fa-call {
+    display: block; background: #0f172a; color: #e2e8f0; border-radius: 6px;
+    padding: 0.4rem 0.6rem; font-size: 0.82rem; margin: 0.25rem 0 0.4rem; overflow-x: auto; white-space: pre-wrap;
+  }
+  .fa-wait { color: var(--text-muted); }
+  .fa-headline { font-weight: 600; color: var(--text); }
+  .fa-table { overflow-x: auto; margin: 0.3rem 0; }
+  .fa-table table { border-collapse: collapse; font-size: 0.85rem; }
+  .fa-table th, .fa-table td { border-bottom: 1px solid var(--border); padding: 0.25rem 0.75rem 0.25rem 0; text-align: left; font-variant-numeric: tabular-nums; }
+  .fa-table th { color: var(--text-muted); font-weight: 600; }
+  .fa-wo { font-size: 0.9rem; color: var(--text-secondary); padding-left: 1.1rem; margin: 0.3rem 0; }
+  .fa details { margin-top: 0.3rem; font-size: 0.85rem; color: var(--text-muted); }
+  .fa pre {
+    background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 6px;
+    font-size: 0.75rem; max-height: 16rem; overflow: auto; margin-top: 0.4rem;
+  }
+  .fa-chart { position: relative; margin: 0.5rem 0; max-width: 680px; }
+  .fa-chart figcaption { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.2rem; }
+  .fa-chart svg { width: 100%; height: auto; display: block; touch-action: none; }
+  .fa-chart .c-grid { stroke: #e7e7e7; stroke-width: 1; }
+  .fa-chart .c-axis { fill: var(--text-muted); font-size: 11px; }
+  .fa-chart .c-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .fa-chart .c-bar { fill: var(--accent); }
+  .fa-chart .c-bar:hover, .fa-chart .c-bar:focus { fill: var(--accent-hover); outline: none; }
+  .fa-chart .c-dot { fill: var(--accent); fill-opacity: 0.7; stroke: #fff; stroke-width: 1; }
+  .fa-chart .c-mark { fill: #dc3c3d; stroke: #fff; stroke-width: 2; }
+  .fa-chart .c-cross { stroke: #94a3b8; stroke-width: 1; }
+  .fa-chart .c-hover { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+  .fa-tip {
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow-md); border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.8rem;
+    max-width: 180px; color: var(--text);
+  }
+  .fa-key { font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0; }
+  .fa-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #dc3c3d; vertical-align: -1px; }
+  .fa-answer { margin-top: 1.25rem; background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius); padding: 1.1rem 1.3rem; }
+  .fa-answer-eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem; }
+  .fa-answer h3 { margin: 0.8rem 0 0.2rem; font-size: 1rem; }
+  .fa-answer p, .fa-answer li { color: var(--text-secondary); }
+  .fa-answer ul { margin: 0.2rem 0; padding-left: 1.2rem; }
+  .fa-diagram { width: 100%; max-width: 760px; height: auto; margin: 0.5rem 0 1.5rem; }
+  .fa-diagram .d-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .fa-diagram .d-hf { fill: #fffbeb; stroke: #fcd34d; }
+  .fa-diagram .d-llm { fill: #eff6ff; stroke: #93c5fd; }
+  .fa-diagram .d-tool { fill: var(--accent-bg); stroke: var(--accent-border); }
+  .fa-diagram .d-t { font-size: 14px; font-weight: 600; text-anchor: middle; fill: var(--text); }
+  .fa-diagram .d-s { font-size: 11px; text-anchor: middle; fill: var(--text-muted); }
+  .fa-diagram .d-l { stroke: #94a3b8; stroke-width: 1.5; }
+  .fa-steps { list-style: none; padding: 0; display: grid; gap: 1.25rem; margin-bottom: 2.5rem; }
+  .fa-steps p, .fa-notes p { color: var(--text-secondary); margin: 0; }
+  .fa-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .fa-notes > div { background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .fa-source { color: var(--text-muted); margin-bottom: 3rem; }
+</style>

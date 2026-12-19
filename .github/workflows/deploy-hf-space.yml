@@ -1,0 +1,53 @@
+name: Deploy backend to Hugging Face Space
+
+# Runs when anything in hf-space/ changes on main, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ['hf-space/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Upload hf-space/ to the Space
+        env:
+          # A write token from https://huggingface.co/settings/tokens,
+          # saved as a repository secret. It never reaches the website.
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          # "<hf-username>/<space-name>"; set it as a repository variable
+          # if your Hugging Face username is not nitman118.
+          SPACE_ID: ${{ vars.HF_SPACE_ID || 'nitman118/maintenance-note-classifier' }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Add an HF_TOKEN repository secret first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          pip install --quiet "huggingface_hub>=0.25"
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space = os.environ["SPACE_ID"]
+          # Creates the Space the first time; does nothing if it exists.
+          api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True)
+          api.upload_folder(
+              repo_id=space,
+              repo_type="space",
+              folder_path="hf-space",
+              ignore_patterns=["test_app.py", "__pycache__/*"],
+              commit_message=f"Sync from GitHub {os.environ.get('GITHUB_SHA', '')[:7]}",
+          )
+          print(f"Pushed to https://huggingface.co/spaces/{space}")
+          PY
